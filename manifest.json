@@ -1,0 +1,25 @@
+{
+  "name": "Sistem Pengurusan Kokurikulum Sekolah",
+  "short_name": "Koku Pro",
+  "description": "Sistem Pengurusan Kokurikulum, Kehadiran, Laporan & PAJSK Sekolah",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f7fb",
+  "theme_color": "#0b2545",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

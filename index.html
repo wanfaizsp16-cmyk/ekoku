@@ -1,0 +1,2179 @@
+<!-- ... existing code ... -->
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Kokurikulum">
+  <link id="pwaManifestLink" rel="manifest" href="manifest.json">
+  <link id="appleTouchIconLink" rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
+  <link id="faviconLink" rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <!-- Google Fonts: Plus Jakarta Sans & Inter (Gaya Rasmi KPM) -->
+  <!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Sistem Pengurusan Kokurikulum Sekolah</title>
+  <!-- Meta Tag PWA untuk Pemasangan di Telefon Pintar -->
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Kokurikulum">
+  <link id="pwaManifestLink" rel="manifest" href="manifest.json">
+  <link id="appleTouchIconLink" rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
+  <link id="faviconLink" rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <!-- Google Fonts: Plus Jakarta Sans & Inter (Gaya Rasmi KPM) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Phosphor Icons -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <!-- Chart.js untuk Graf Statistik -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- html2pdf.js untuk Jana Laporan PDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#0b2545',       /* Biru Korporat Rasmi KPM */
+            primaryLight: '#13315c',  /* Biru Sekunder KPM */
+            accent: '#c59b27',        /* Emas Diraja Rasmi */
+            accentDark: '#9e7a16',
+            surface: '#f4f7fb'
+          }
+        }
+      }
+    }
+  </script>
+
+  <link rel="stylesheet" href="css.css">
+</head>
+<body class="text-slate-800 antialiased selection:bg-primary selection:text-white pb-20 lg:pb-0">
+  <div id="appShell" class="min-h-screen flex flex-col">
+
+    <!-- ==================== OVERLAY SIDEBAR MOBILE ==================== -->
+    <div id="sidebarOverlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-40 hidden lg:hidden transition-opacity"></div>
+
+    <!-- ==================== LAYOUT UTAMA (SIDEBAR + KANDUNGAN) ==================== -->
+    <div class="flex flex-1 min-h-screen">
+
+      <!-- SIDEBAR KIRI (DESKTOP & SLIDE DRAWER MOBILE) -->
+      <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-72 bg-gradient-to-b from-primary via-primary to-primaryLight text-white flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:translate-x-0 shadow-2xl border-r border-white/10">
+        <div>
+          <!-- Jalur Identiti Rasmi KPM -->
+          <div class="h-1.5 w-full bg-gradient-to-r from-accent via-amber-300 to-accent"></div>
+
+          <!-- Jenama / Logo Sekolah -->
+          <div class="p-5 border-b border-white/10 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div class="w-12 h-12 rounded-2xl bg-white/10 border border-accent/40 flex items-center justify-center overflow-hidden shrink-0 shadow-inner">
+                <img id="headerLogoImg" src="" alt="Logo Sekolah" class="w-full h-full object-contain hidden">
+                <i id="headerLogoIcon" class="ph-fill ph-graduation-cap text-2xl text-accent"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="text-[10px] font-bold uppercase tracking-widest text-accent">Portal Rasmi Kokurikulum</div>
+                <h1 id="headerSchoolName" class="text-sm font-extrabold text-white leading-snug line-clamp-2">Sistem Kokurikulum Sekolah</h1>
+              </div>
+            </div>
+            <button type="button" onclick="toggleSidebar()" class="lg:hidden p-1.5 rounded-lg text-blue-200 hover:bg-white/10">
+              <i class="ph ph-x text-lg"></i>
+            </button>
+          </div>
+
+          <!-- Menu Navigasi Utama -->
+          <nav class="p-4 space-y-1.5">
+            <p class="px-3 text-[10px] font-bold uppercase tracking-widest text-blue-200/70 mb-2">Navigasi Sistem</p>
+
+            <button type="button" onclick="switchMainGroup('utama')" id="menu-utama" class="main-menu-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold bg-accent text-primary shadow-md transition-all">
+              <i class="ph-fill ph-house text-xl"></i>
+              <span>Halaman Utama</span>
+            </button>
+
+            <button type="button" onclick="switchMainGroup('perjumpaan')" id="menu-perjumpaan" class="main-menu-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-blue-100 hover:bg-white/10 transition-all">
+              <i class="ph-fill ph-calendar-check text-xl"></i>
+              <span>Perjumpaan Mingguan</span>
+            </button>
+
+            <button type="button" onclick="switchMainGroup('pencapaian')" id="menu-pencapaian" class="main-menu-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-blue-100 hover:bg-white/10 transition-all">
+              <i class="ph-fill ph-trophy text-xl"></i>
+              <span>Penglibatan &amp; Pencapaian</span>
+            </button>
+
+            <button type="button" onclick="switchMainGroup('fail-unit')" id="menu-fail-unit" class="main-menu-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-blue-100 hover:bg-white/10 transition-all">
+              <i class="ph-fill ph-folder-open text-xl"></i>
+              <span>Fail Unit</span>
+            </button>
+
+            <button type="button" onclick="switchMainGroup('admin')" id="menu-admin" class="main-menu-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-blue-100 hover:bg-white/10 transition-all">
+              <i class="ph-fill ph-shield-check text-xl"></i>
+              <span>Pentadbir (Admin)</span>
+              <i id="adminLockIcon" class="ph ph-lock-simple ml-auto text-sm text-blue-300"></i>
+            </button>
+          </nav>
+        </div>
+
+        <!-- Bahagian Bawah Sidebar -->
+        <div class="p-4 border-t border-white/10 space-y-2.5 bg-black/10">
+          <button type="button" id="btnAdminLogout" onclick="logoutAdmin()" class="hidden w-full items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-500/20 hover:bg-red-500/30 text-red-100 text-xs font-bold border border-red-400/30 transition-all">
+            <i class="ph ph-sign-out text-base"></i>
+            <span>Log Keluar Pentadbir</span>
+          </button>
+          <div class="text-[11px] text-blue-200/75 text-center leading-tight">
+            &copy; <span id="footerSchoolName">Sistem Kokurikulum Sekolah</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- KANDUNGAN KANAN -->
+      <div class="flex-1 flex flex-col min-w-0">
+
+        <!-- BAR ATAS RASMI (MOBILE APP HEADER + DESKTOP HEADER) -->
+        <header class="sticky top-0 z-30 shadow-sm">
+          <!-- Jalur Emas Rasmi KPM di bahagian paling atas -->
+          <div class="h-1 w-full bg-gradient-to-r from-primary via-accent to-primary"></div>
+
+          <!-- Header Utama: Biru Korporat di Mobile, Putih Bersih di Desktop -->
+          <div class="bg-primary lg:bg-white/95 text-white lg:text-slate-800 backdrop-blur-md border-b border-primaryLight lg:border-slate-200/80 px-3.5 sm:px-6 py-2.5 lg:py-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <button type="button" onclick="toggleSidebar()" aria-label="Buka Menu" class="lg:hidden p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white active:scale-95 transition-all shrink-0">
+                <i class="ph ph-list text-xl"></i>
+              </button>
+
+              <!-- Logo Mini pada Mobile Header -->
+              <div class="lg:hidden w-9 h-9 rounded-xl bg-white/10 border border-accent/40 flex items-center justify-center overflow-hidden shrink-0">
+                <img id="mobileHeaderLogoImg" src="" alt="Logo" class="w-full h-full object-contain hidden">
+                <i id="mobileHeaderLogoIcon" class="ph-fill ph-graduation-cap text-lg text-accent"></i>
+              </div>
+
+              <div class="min-w-0">
+                <p id="mobileHeaderSchoolName" class="lg:hidden text-[10px] font-bold uppercase tracking-wider text-accent truncate">
+                  Sistem Kokurikulum Sekolah
+                </p>
+                <div id="topNavTitle" class="text-sm sm:text-base font-bold text-white lg:text-primary flex items-center gap-2 truncate">
+                  <i class="ph-fill ph-house text-accent lg:text-primary"></i> <span>Halaman Utama</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 lg:bg-emerald-50 text-emerald-200 lg:text-emerald-700 text-[11px] font-semibold border border-white/15 lg:border-emerald-200">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 lg:bg-emerald-500 animate-pulse"></span>
+                <span class="hidden sm:inline">Pangkalan Data Aktif</span>
+                <span class="sm:hidden">Aktif</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- Bar Sub-Menu Dinamik (Tab Mudah Alih & Desktop) -->
+          <div id="topSubmenuBar" class="hidden px-3.5 sm:px-6 py-2 bg-white border-b border-slate-200/80 overflow-x-auto no-scrollbar">
+            <!-- Sub-menu Perjumpaan -->
+            <div id="submenu-perjumpaan" class="hidden flex items-center gap-2 whitespace-nowrap">
+              <button type="button" onclick="switchView('kehadiran')" id="nav-kehadiran" class="submenu-item px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-accent text-primary shadow-md transition-all flex items-center gap-1.5">
+                <i class="ph ph-check-square-offset text-base"></i> Kehadiran Mingguan
+              </button>
+              <button type="button" onclick="switchView('laporan')" id="nav-laporan" class="submenu-item px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-primary hover:bg-primaryLight text-white shadow-sm transition-all flex items-center gap-1.5">
+                <i class="ph ph-file-pdf text-base"></i> Laporan &amp; Jana PDF
+              </button>
+              <button type="button" onclick="switchView('statistik-perjumpaan')" id="nav-statistik-perjumpaan" class="submenu-item px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-primary hover:bg-primaryLight text-white shadow-sm transition-all flex items-center gap-1.5">
+                <i class="ph ph-chart-bar text-base"></i> Statistik
+              </button>
+            </div>
+
+            <!-- Sub-menu Penglibatan & Pencapaian -->
+            <div id="submenu-pencapaian" class="hidden flex items-center gap-2 whitespace-nowrap">
+              <button type="button" onclick="switchView('pencapaian')" id="nav-pencapaian" class="submenu-item px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-accent text-primary shadow-md transition-all flex items-center gap-1.5">
+                <i class="ph ph-plus-circle text-base"></i> Daftar Penglibatan
+              </button>
+              <button type="button" onclick="switchView('rekod-pajsk')" id="nav-rekod-pajsk" class="submenu-item px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-primary hover:bg-primaryLight text-white shadow-sm transition-all flex items-center gap-1.5">
+                <i class="ph ph-ranking text-base"></i> Rekod PAJSK
+              </button>
+              <button type="button" onclick="switchView('statistik-pajsk')" id="nav-statistik-pajsk" class="submenu-item px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-primary hover:bg-primaryLight text-white shadow-sm transition-all flex items-center gap-1.5">
+                <i class="ph ph-chart-bar text-base"></i> Statistik
+              </button>
+            </div>
+
+            <!-- Sub-menu Fail Unit -->
+            <div id="submenu-fail-unit" class="hidden flex items-center gap-2 whitespace-nowrap">
+              <button type="button" onclick="switchView('carta-organisasi')" id="nav-carta-organisasi" class="submenu-item px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-accent text-primary shadow-md transition-all flex items-center gap-1.5">
+                <i class="ph ph-tree-structure text-base"></i> Carta Organisasi
+              </button>
+              <button type="button" onclick="switchView('pelaporan-unit')" id="nav-pelaporan-unit" class="submenu-item px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-primary hover:bg-primaryLight text-white shadow-sm transition-all flex items-center gap-1.5">
+                <i class="ph ph-user-list text-base"></i> Pelaporan
+              </button>
+            </div>
+
+            <!-- Sub-menu Admin -->
+            <div id="submenu-admin" class="hidden flex items-center gap-2 whitespace-nowrap">
+              <button type="button" onclick="switchView('unit')" id="nav-unit" class="submenu-item px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-accent text-primary shadow-md transition-all flex items-center gap-1.5">
+                <i class="ph ph-folders text-base"></i> Pengurusan Unit
+              </button>
+              <button type="button" onclick="switchView('murid')" id="nav-murid" class="submenu-item px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-primary hover:bg-primaryLight text-white shadow-sm transition-all flex items-center gap-1.5">
+                <i class="ph ph-student text-base"></i> Data Murid
+              </button>
+              <button type="button" onclick="switchView('guru')" id="nav-guru" class="submenu-item px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-primary hover:bg-primaryLight text-white shadow-sm transition-all flex items-center gap-1.5">
+                <i class="ph ph-chalkboard-teacher text-base"></i> Data Guru
+              </button>
+              <button type="button" onclick="switchView('statistik')" id="nav-statistik" class="submenu-item px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-primary hover:bg-primaryLight text-white shadow-sm transition-all flex items-center gap-1.5">
+                <i class="ph ph-chart-bar text-base"></i> Statistik
+              </button>
+              <button type="button" onclick="switchView('tetapan')" id="nav-tetapan" class="submenu-item px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-primary hover:bg-primaryLight text-white shadow-sm transition-all flex items-center gap-1.5">
+                <i class="ph ph-gear text-base"></i> Tetapan
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <!-- RUANG PAPARAN UTAMA -->
+        <main class="flex-1 p-3.5 sm:p-6 max-w-7xl w-full mx-auto space-y-5 sm:space-y-6">
+
+          <!-- ==================== VIEW 0: HALAMAN UTAMA ==================== -->
+          <section id="view-utama" class="view-section space-y-5 sm:space-y-6">
+            <div class="bg-gradient-to-br from-primary via-primary to-primaryLight text-white rounded-3xl card-shadow p-6 sm:p-8 border border-primaryLight relative overflow-hidden">
+              <div class="absolute -right-10 -bottom-10 w-52 h-52 rounded-full bg-accent/10 pointer-events-none"></div>
+              <div class="max-w-2xl space-y-3.5 relative z-10">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-accent border border-accent/30 text-[11px] font-bold tracking-wide uppercase">
+                  <i class="ph-fill ph-seal-check"></i> Sistem Pengurusan Kokurikulum Bersepadu
+                </span>
+                <h2 class="text-xl sm:text-3xl font-extrabold text-white tracking-tight leading-snug">
+                  Selamat Datang ke Portal Pengurusan Kokurikulum
+                </h2>
+                <p class="text-xs sm:text-sm text-blue-100/90 leading-relaxed">
+                  Urus kehadiran perjumpaan mingguan, jana laporan PDF rasmi bergambar, rekod penglibatan &amp; pencapaian PAJSK KPM, serta pantau statistik keahlian murid secara masa nyata.
+                </p>
+
+                <div class="grid grid-cols-1 sm:flex sm:flex-wrap gap-2.5 pt-2">
+                  <button type="button" onclick="openQuickModule('kehadiran')" class="inline-flex items-center justify-center sm:justify-start gap-2 px-5 py-3 rounded-xl bg-accent hover:bg-amber-400 text-primary text-xs sm:text-sm font-bold shadow-md active:scale-[0.99] transition-all">
+                    <i class="ph-fill ph-check-square-offset text-lg"></i>
+                    <span>Rekod Kehadiran</span>
+                  </button>
+                  <button type="button" onclick="openQuickModule('laporan')" class="inline-flex items-center justify-center sm:justify-start gap-2 px-5 py-3 rounded-xl bg-white/12 hover:bg-white/20 text-white border border-white/20 text-xs sm:text-sm font-semibold active:scale-[0.99] transition-all">
+                    <i class="ph-fill ph-file-pdf text-lg text-accent"></i>
+                    <span>Laporan &amp; Jana PDF</span>
+                  </button>
+                  <button type="button" onclick="switchMainGroup('pencapaian')" class="inline-flex items-center justify-center sm:justify-start gap-2 px-5 py-3 rounded-xl bg-white/12 hover:bg-white/20 text-white border border-white/20 text-xs sm:text-sm font-semibold active:scale-[0.99] transition-all">
+                    <i class="ph-fill ph-trophy text-lg text-accent"></i>
+                    <span>Penglibatan &amp; Pencapaian</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Kad Ringkasan Data -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
+              <div class="bg-white/95 rounded-2xl card-shadow p-4 sm:p-5 border border-slate-200/80 flex items-center gap-4">
+                <div class="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center text-2xl shrink-0">
+                  <i class="ph-fill ph-folders"></i>
+                </div>
+                <div>
+                  <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Unit Berdaftar</p>
+                  <p id="statWelcomeUnits" class="text-2xl font-extrabold text-primary">0</p>
+                </div>
+              </div>
+
+              <div class="bg-white/95 rounded-2xl card-shadow p-4 sm:p-5 border border-slate-200/80 flex items-center gap-4">
+                <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-2xl shrink-0">
+                  <i class="ph-fill ph-student"></i>
+                </div>
+                <div>
+                  <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Jumlah Murid</p>
+                  <p id="statWelcomeMurid" class="text-2xl font-extrabold text-primary">0</p>
+                </div>
+              </div>
+
+              <div class="bg-white/95 rounded-2xl card-shadow p-4 sm:p-5 border border-slate-200/80 flex items-center gap-4">
+                <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center text-2xl shrink-0">
+                  <i class="ph-fill ph-chalkboard-teacher"></i>
+                </div>
+                <div>
+                  <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Guru Penasihat</p>
+                  <p id="statWelcomeGuru" class="text-2xl font-extrabold text-primary">0</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== VIEW 1: KEHADIRAN MINGGUAN ==================== -->
+          <section id="view-kehadiran" class="view-section hidden space-y-6">
+            <div class="bg-white/95 rounded-2xl card-shadow p-6 border border-slate-100 space-y-4">
+              <div class="border-b border-slate-100 pb-3 space-y-2">
+                <div class="flex justify-end">
+                  <button type="button" onclick="openKehadiranHistoryModal()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-primary hover:bg-primaryLight text-white text-xs font-semibold shadow-sm transition-colors shrink-0">
+                    <i class="ph-fill ph-clock-counter-clockwise text-accent text-base"></i>
+                    <span>Rekod Kehadiran Terdahulu</span>
+                    <span id="attHistoryCountBadge" class="px-1.5 py-0.5 rounded-full bg-white/20 text-white text-[10px] font-bold">0</span>
+                  </button>
+                </div>
+                <div>
+                  <h2 class="text-lg font-bold text-primary flex items-center gap-2">
+                    <i class="ph-fill ph-check-square-offset text-accentDark"></i> Rekod Kehadiran Mingguan
+                  </h2>
+                  <p class="text-xs text-slate-500">Pilih tarikh, bilangan perjumpaan, dan unit kokurikulum untuk memaparkan senarai ahli.</p>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-primary mb-1">Tarikh Perjumpaan</label>
+                  <input type="date" id="att_tarikh" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-accent">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-primary mb-1">Perjumpaan Ke-</label>
+                  <select id="att_perjumpaan" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-accent">
+                    <option value="">Pilih...</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-primary mb-1">Kategori</label>
+                  <select id="att_kategori" onchange="updateAttUnitDropdown()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-accent">
+                    <option value="">Pilih Kategori...</option>
+                    <option value="Unit Beruniform">Unit Beruniform</option>
+                    <option value="Kelab & Persatuan">Kelab &amp; Persatuan</option>
+                    <option value="Sukan & Permainan">Sukan &amp; Permainan</option>
+                  </select>
+                </div>
+                <div class="sm:col-span-2 lg:col-span-2">
+                  <label class="block text-xs font-semibold text-primary mb-1">Unit Kokurikulum</label>
+                  <select id="att_unit" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-accent">
+                    <option value="">Pilih Unit...</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-primary mb-1">Tahun <span class="text-red-500">*</span></label>
+                  <select id="att_tahun" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-accent">
+                    <option value="">Pilih Tahun...</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Banner Status Kehadiran Telah Diisi -->
+              <div id="attStatusBanner" class="hidden flex items-start gap-2.5 p-3.5 rounded-xl border text-xs"></div>
+
+              <div class="flex justify-end">
+                <button type="button" onclick="janaSenaraiKehadiran()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primaryLight text-white text-sm font-semibold shadow-sm transition-colors">
+                  <i class="ph ph-users-three text-accent text-lg"></i>
+                  <span>Papar Senarai Murid</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Senarai Murid Kehadiran -->
+            <div id="attListCard" class="bg-white/95 rounded-2xl card-shadow p-6 border border-slate-100 space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                <div>
+                  <h3 id="attListTitle" class="text-base font-bold text-primary">Senarai Kehadiran</h3>
+                  <p id="attListSubtitle" class="text-xs text-slate-500">Pilih maklumat perjumpaan di atas dan klik Papar Senarai Murid.</p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                  <span id="attLiveHadirBadge" class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <i class="ph-fill ph-check-circle"></i> Hadir: 0
+                  </span>
+                  <span id="attLiveTidakBadge" class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-red-50 text-red-700 border border-red-200">
+                    <i class="ph-fill ph-x-circle"></i> Tidak Hadir: 0
+                  </span>
+                  <button type="button" onclick="tandaiSemuaHadir()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors">
+                    Tick Semua
+                  </button>
+                  <button type="button" onclick="nyahTandaSemuaHadir()" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold transition-colors">
+                    Untick Semua
+                  </button>
+                </div>
+              </div>
+
+              <div class="overflow-x-auto max-h-[560px] overflow-y-auto border border-slate-200/80 rounded-xl">
+                <table class="w-full text-left border-collapse">
+                  <thead class="sticky top-0 z-10 shadow-xs">
+                    <tr class="bg-slate-50 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200 text-center">
+                      <th class="py-3 px-3 w-12">Bil</th>
+                      <th class="py-3 px-3">Nama Murid</th>
+                      <th class="py-3 px-3">Kelas</th>
+                      <th class="py-3 px-3 w-28">Hadir</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tableAttBody" class="divide-y divide-slate-100 text-sm">
+                    <tr><td colspan="4" class="py-8 text-center text-slate-400">Sila pilih tarikh, perjumpaan, kategori dan unit di atas, kemudian klik <strong>Papar Senarai Murid</strong>.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="flex justify-end pt-2">
+                <button type="button" onclick="simpanKehadiran()" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary hover:bg-primaryLight text-white text-sm font-bold shadow-md transition-all">
+                  <i class="ph-fill ph-floppy-disk text-accent text-lg"></i>
+                  <span>Simpan Rekod Kehadiran</span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== VIEW 2: LAPORAN PERJUMPAAN & JANA PDF ==================== -->
+          <section id="view-laporan" class="view-section hidden space-y-6">
+            <div class="bg-white/95 rounded-2xl card-shadow p-6 border border-slate-100 space-y-4">
+              <div class="border-b border-slate-100 pb-3">
+                <h2 class="text-lg font-bold text-primary flex items-center gap-2">
+                  <i class="ph-fill ph-file-text text-accentDark"></i> Borang Laporan Perjumpaan Mingguan
+                </h2>
+                <p class="text-xs text-slate-500">Borang hanya dibuka selepas rekod kehadiran bagi unit &amp; perjumpaan tersebut diisi.</p>
+              </div>
+
+              <form id="formLaporan" onsubmit="submitFormLaporan(event)" class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                  <div>
+                    <label class="block text-xs font-semibold text-primary mb-1">Perjumpaan Ke- <span class="text-red-500">*</span></label>
+                    <select id="laporan_perjumpaan" required onchange="checkLaporanStatus()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-accent">
+                      <option value="">Pilih...</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-primary mb-1">Kategori <span class="text-red-500">*</span></label>
+                    <select id="laporan_kategori" required onchange="updateLaporanUnitDropdown()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-accent">
+                      <option value="">Pilih Kategori...</option>
+                      <option value="Unit Beruniform">Unit Beruniform</option>
+                      <option value="Kelab & Persatuan">Kelab &amp; Persatuan</option>
+                      <option value="Sukan & Permainan">Sukan &amp; Permainan</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-primary mb-1">Unit Kokurikulum <span class="text-red-500">*</span></label>
+                    <select id="laporan_unit" required onchange="onLaporanUnitChange()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-accent">
+                      <option value="">Pilih Unit...</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-primary mb-1">Tarikh <span class="text-red-500">*</span></label>
+                    <input type="date" id="laporan_tarikh" required onchange="checkLaporanStatus()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-accent">
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-primary mb-1">Masa</label>
+                    <input type="text" id="laporan_masa" value="2:00 - 4:00 Petang" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-accent">
+                  </div>
+                </div>
+
+                <!-- Banner Status Kunci Borang -->
+                <div id="laporanLockBanner" class="flex items-start gap-3 p-4 rounded-xl border bg-amber-50 border-amber-200 text-amber-800 text-sm">
+                  <i class="ph-fill ph-lock-key text-xl shrink-0 mt-0.5"></i>
+                  <div>
+                    <p class="font-bold">Borang Laporan Dikunci</p>
+                    <p class="text-xs mt-0.5">Sila pilih <strong>Perjumpaan Ke-</strong> dan <strong>Unit Kokurikulum</strong> untuk menyemak status kehadiran serta kelayakan pengisian laporan.</p>
+                  </div>
+                </div>
+
+                <fieldset id="laporanFormFieldset" disabled class="space-y-4 disabled:opacity-60">
+                  <!-- Statistik Kehadiran Automatik -->
+                  <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-3">
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                      <div>
+                        <label class="block text-[11px] font-bold text-emerald-700">Hadir</label>
+                        <input type="number" id="laporan_hadir" readonly value="0" class="w-full mt-1 px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-sm font-bold text-emerald-700">
+                      </div>
+                      <div>
+                        <label class="block text-[11px] font-bold text-red-700">Tidak Hadir</label>
+                        <input type="number" id="laporan_tidak_hadir" readonly value="0" class="w-full mt-1 px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-sm font-bold text-red-700">
+                      </div>
+                      <div>
+                        <label class="block text-[11px] font-bold text-primary">Jumlah Ahli</label>
+                        <input type="number" id="laporan_jumlah" readonly value="0" class="w-full mt-1 px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-sm font-bold text-primary">
+                      </div>
+                      <div>
+                        <label class="block text-[11px] font-bold text-blue-700">Peratus (%)</label>
+                        <input type="text" id="laporan_peratus" readonly value="0%" class="w-full mt-1 px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-sm font-bold text-blue-700">
+                      </div>
+                    </div>
+                    <!-- Status Pengisian Kehadiran Mengikut Tahun -->
+                    <div id="laporanTahunStatusBadges" class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200/80">
+                      <span class="text-[11px] font-semibold text-slate-500">Status Kehadiran Tahun:</span>
+                      <span class="text-[11px] text-slate-400 italic">Pilih perjumpaan &amp; unit dahulu.</span>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-1">
+                      <label class="block text-xs font-semibold text-primary">Guru Bertugas / Penasihat Hadir <span class="text-red-500">*</span></label>
+                      <button type="button" onclick="openLaporanGuruModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg text-xs text-primary font-semibold transition-colors w-fit">
+                        <i class="ph-fill ph-check-square-offset text-blue-600 text-sm"></i>
+                        <span>Pilih Guru Penasihat Unit</span>
+                      </button>
+                    </div>
+                    <textarea id="laporan_guru" rows="2" required placeholder="Klik 'Pilih Guru Penasihat Unit' di atas atau taip nama guru bertugas..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-accent"></textarea>
+                  </div>
+
+                  <div>
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-1">
+                      <label class="block text-xs font-semibold text-primary">Guru Bertugas / Penasihat Hadir <span class="text-red-500">*</span></label>
+                      <select id="laporan_guru_quick" onchange="tambahGuruKeLaporan()" class="px-2.5 py-1 bg-blue-50 border border-blue-200 rounded-lg text-xs text-primary font-medium">
+                        <option value="">Pilih unit dahulu...</option>
+                      </select>
+                    </div>
+                    <textarea id="laporan_guru" rows="2" required placeholder="Senarai nama guru bertugas..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-accent"></textarea>
+                  </div>
+
+                  <div>
+                    <label class="block text-xs font-semibold text-primary mb-1">Tajuk Aktiviti / Kemahiran <span class="text-red-500">*</span></label>
+                    <input type="text" id="laporan_tajuk" required placeholder="Contoh: Kawad Kaki Asas & Ikatan Buku Sila" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-accent">
+                  </div>
+
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label class="block text-xs font-semibold text-primary mb-1">Butiran Aktiviti Dijalankan <span class="text-red-500">*</span></label>
+                      <textarea id="laporan_aktiviti" rows="4" required placeholder="Huraikan perjalanan aktiviti perjumpaan..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-accent"></textarea>
+                    </div>
+                    <div>
+                      <label class="block text-xs font-semibold text-primary mb-1">Rumusan / Impak / Catatan</label>
+                      <textarea id="laporan_rumusan" rows="4" placeholder="Rumusan pencapaian objektif atau tindakan susulan..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-accent"></textarea>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label class="block text-xs font-semibold text-primary mb-1">Muat Naik Gambar Aktiviti (Maksimum 3 keping)</label>
+                    <input type="file" accept="image/*" multiple onchange="handleLaporanImages(event)" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-primary file:text-white hover:file:bg-primaryLight">
+                    <div id="laporanImagePreview" class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-3"></div>
+                  </div>
+
+                  <div class="flex justify-end pt-2">
+                    <button type="submit" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary hover:bg-primaryLight text-white text-sm font-bold shadow-md transition-all">
+                      <i class="ph-fill ph-floppy-disk text-accent text-lg"></i>
+                      <span>Simpan Laporan Perjumpaan</span>
+                    </button>
+                  </div>
+                </fieldset>
+              </form>
+            </div>
+
+            <!-- Arkib Laporan & Jana PDF -->
+            <div class="bg-white/95 rounded-2xl card-shadow p-6 border border-slate-100 space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+                <div>
+                  <h3 class="text-lg font-bold text-primary">Arkib Laporan &amp; Cetakan PDF</h3>
+                  <p class="text-xs text-slate-500">Klik butang PDF untuk memuat turun laporan rasmi dalam format A4.</p>
+                </div>
+                <span id="laporanCountBadge" class="text-xs font-semibold bg-primary/10 text-primary px-3 py-1 rounded-full w-fit">0 Laporan</span>
+              </div>
+
+              <!-- Penapis Kategori & Unit Arkib Laporan -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-primary mb-1">Tapis Kategori</label>
+                  <select id="filterLaporanKategori" onchange="updateFilterLaporanUnit()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-accent">
+                    <option value="">Semua Kategori</option>
+                    <option value="Unit Beruniform">Unit Beruniform</option>
+                    <option value="Kelab & Persatuan">Kelab &amp; Persatuan</option>
+                    <option value="Sukan & Permainan">Sukan &amp; Permainan</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-primary mb-1">Tapis Unit Kokurikulum</label>
+                  <select id="filterLaporanUnit" onchange="resetLaporanPageAndRender()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-accent">
+                    <option value="">Semua Unit</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-slate-50 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200 text-center">
+                      <th class="py-3 px-3">Perjumpaan</th>
+                      <th class="py-3 px-3">Unit</th>
+                      <th class="py-3 px-3">Kehadiran</th>
+                      <th class="py-3 px-3">Tindakan</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tableLaporanBody" class="divide-y divide-slate-100 text-sm">
+                    <tr><td colspan="4" class="py-8 text-center text-slate-400">Memuatkan arkib laporan...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div id="paginationLaporan" class="flex flex-col sm:flex-row items-center justify-between gap-2 pt-3 border-t border-slate-100 text-xs text-slate-500"></div>
+            </div>
+          </section>
+
+          <!-- ==================== VIEW 2A: STATISTIK PERJUMPAAN (KEHADIRAN & LAPORAN) ==================== -->
+          <section id="view-statistik-perjumpaan" class="view-section hidden space-y-6">
+            <div class="bg-white/95 rounded-2xl card-shadow p-6 border border-slate-100 space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                <div>
+                  <h2 class="text-lg font-bold text-primary flex items-center gap-2">
+                    <i class="ph-fill ph-chart-bar text-accentDark"></i> Statistik Perjumpaan Mingguan
+                  </h2>
+                  <p class="text-xs text-slate-500">Pantau jumlah &amp; peratus kehadiran setiap unit serta status penghantaran laporan bagi setiap perjumpaan.</p>
+                </div>
+
+                <!-- 2 Menu Tambahan di bawah Sub-Menu Statistik: Kehadiran & Laporan -->
+                <div class="inline-flex bg-slate-100 p-1 rounded-xl gap-1 w-fit">
+                  <button type="button" onclick="switchPerjumpaanStatTab('kehadiran')" id="tab-stat-perj-kehadiran" class="perj-stat-tab px-4 py-2 rounded-lg text-xs font-bold bg-primary text-white shadow-xs transition-all flex items-center gap-1.5">
+                    <i class="ph-fill ph-check-square-offset"></i> Kehadiran
+                  </button>
+                  <button type="button" onclick="switchPerjumpaanStatTab('laporan')" id="tab-stat-perj-laporan" class="perj-stat-tab px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-primary transition-all flex items-center gap-1.5">
+                    <i class="ph-fill ph-file-text"></i> Laporan
+                  </button>
+                </div>
+              </div>
+
+              <!-- Panel Statistik: KEHADIRAN -->
+              <div id="panel-stat-perj-kehadiran" class="space-y-4">
+                <!-- Kad Ringkasan Purata & Peratus Kehadiran Keseluruhan -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div class="bg-blue-50/90 rounded-2xl p-4 sm:p-5 border border-blue-200 flex items-center justify-between gap-3">
+                    <div>
+                      <p class="text-[11px] font-bold text-blue-700 uppercase tracking-wider">Purata Kehadiran</p>
+                      <p id="statPerjPurataKehadiran" class="text-2xl sm:text-3xl font-extrabold text-blue-900 mt-1">0</p>
+                      <p class="text-[11px] text-blue-600/80 mt-0.5">Purata murid hadir setiap rekod perjumpaan</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center text-2xl shrink-0">
+                      <i class="ph-fill ph-users-three"></i>
+                    </div>
+                  </div>
+                  <div class="bg-emerald-50/90 rounded-2xl p-4 sm:p-5 border border-emerald-200 flex items-center justify-between gap-3">
+                    <div>
+                      <p class="text-[11px] font-bold text-emerald-700 uppercase tracking-wider">Peratus Kehadiran Keseluruhan</p>
+                      <p id="statPerjPeratusKeseluruhan" class="text-2xl sm:text-3xl font-extrabold text-emerald-900 mt-1">0%</p>
+                      <p id="statPerjJumlahKeseluruhan" class="text-[11px] text-emerald-700/80 mt-0.5">0 daripada 0 kehadiran murid</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-2xl shrink-0">
+                      <i class="ph-fill ph-chart-line-up"></i>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <p class="text-xs text-slate-600 font-medium">Senarai rekod kehadiran yang telah diisi berserta jumlah dan peratus kehadiran.</p>
+                  <div class="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+                    <select id="filterStatPerjPerjumpaan" onchange="renderStatPerjKehadiranTable()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-accent sm:w-44">
+                      <option value="">Semua Perjumpaan</option>
+                    </select>
+                    <select id="filterStatPerjKategori" onchange="updateFilterStatPerjUnit()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-accent sm:w-48">
+                      <option value="">Semua Kategori</option>
+                      <option value="Unit Beruniform">Unit Beruniform</option>
+                      <option value="Kelab & Persatuan">Kelab &amp; Persatuan</option>
+                      <option value="Sukan & Permainan">Sukan &amp; Permainan</option>
+                    </select>
+                    <select id="filterStatPerjUnit" onchange="renderStatPerjKehadiranTable()" disabled class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-accent disabled:opacity-50 disabled:cursor-not-allowed sm:w-52">
+                      <option value="">Pilih kategori dahulu...</option>
+                    </select>
+                    <button type="button" onclick="exportStatPerjKehadiranExcel()" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-colors whitespace-nowrap">
+                      <i class="ph ph-microsoft-excel-logo text-base"></i> Excel
+                    </button>
+                  </div>
+                </div>
+
+                <div class="overflow-x-auto max-h-[600px] overflow-y-auto border border-slate-200/80 rounded-xl">
+                  <table class="w-full text-left border-collapse">
+                    <thead id="theadStatPerjKehadiran" class="sticky top-0 z-10 shadow-xs">
+                      <tr class="bg-slate-50 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200 text-center">
+                        <th class="py-3 px-3">Tarikh</th>
+                        <th class="py-3 px-3">Perjumpaan</th>
+                        <th class="py-3 px-3 text-left">Unit</th>
+                        <th class="py-3 px-3">Kehadiran</th>
+                      </tr>
+                    </thead>
+                    <tbody id="tbodyStatPerjKehadiran" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Panel Statistik: LAPORAN -->
+              <div id="panel-stat-perj-laporan" class="hidden space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <p class="text-xs text-slate-600 font-medium">
+                    Status penghantaran laporan bagi setiap perjumpaan:
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 ml-1">Hijau = Semua Unit Hantar</span>
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-50 text-red-700 border border-red-200 ml-1">Merah = Belum Lengkap</span>
+                  </p>
+                  <div class="flex items-center gap-2">
+                    <span id="statPerjLaporanUnitBadge" class="text-xs font-semibold bg-primary/10 text-primary px-3 py-1 rounded-full whitespace-nowrap w-fit">Jumlah Unit: 0</span>
+                    <button type="button" onclick="exportStatPerjLaporanExcel()" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-colors whitespace-nowrap">
+                      <i class="ph ph-microsoft-excel-logo text-base"></i> Excel
+                    </button>
+                  </div>
+                </div>
+
+                <div class="overflow-x-auto border border-slate-200/80 rounded-xl">
+                  <table class="w-full text-left border-collapse">
+                    <thead>
+                      <tr class="bg-slate-50 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200 text-center">
+                        <th class="py-3 px-3">Perjumpaan</th>
+                        <th class="py-3 px-3">Unit Beruniform</th>
+                        <th class="py-3 px-3">Kelab &amp; Persatuan</th>
+                        <th class="py-3 px-3">Sukan &amp; Permainan</th>
+                      </tr>
+                    </thead>
+                    <tbody id="tbodyStatPerjLaporan" class="divide-y divide-slate-100 text-xs sm:text-sm">
+                      <tr><td colspan="4" class="py-8 text-center text-slate-400">Memuatkan status penghantaran laporan...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== VIEW 2B: PENGLIBATAN & PENCAPAIAN PAJSK KPM ==================== -->
+          <section id="view-pencapaian" class="view-section hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <!-- Borang Pendaftaran Penglibatan & Pencapaian -->
+              <div class="lg:col-span-5 bg-white/95 rounded-2xl card-shadow p-6 border border-slate-100 h-fit">
+                <div class="mb-4 border-b border-slate-100 pb-3">
+                  <h2 class="text-lg font-bold text-primary flex items-center gap-2">
+                    <i class="ph-fill ph-trophy text-accentDark"></i>
+                    Rekod Penglibatan &amp; Pencapaian
+                  </h2>
+                  <p class="text-xs text-slate-500 mt-0.5">Skema pemarkahan automatik mengikut garis panduan PAJSK KPM.</p>
+                </div>
+
+                <form id="formPencapaian" onsubmit="submitFormPencapaian(event)" class="space-y-4">
+                  <div>
+                    <label class="block text-xs font-semibold text-primary mb-1">Kategori Kokurikulum <span class="text-red-500">*</span></label>
+                    <select id="pajsk_kategori" required onchange="renderPajskMuridChecklist()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-accent">
+                      <option value="" disabled selected>Pilih Kategori...</option>
+                      <option value="Unit Beruniform">Unit Beruniform</option>
+                      <option value="Sukan & Permainan">Sukan &amp; Permainan</option>
+                      <option value="Ko-Akademik">Ko-Akademik</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label class="block text-xs font-semibold text-primary mb-1">Perkara <span class="text-red-500">*</span></label>
+                    <select id="pajsk_perkara" required onchange="togglePajskAnugerahField()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-accent">
+                      <option value="" disabled selected>Pilih Perkara...</option>
+                      <option value="Anugerah Khas">Anugerah Khas</option>
+                      <option value="Pertandingan/Program">Pertandingan/Program</option>
+                    </select>
+                  </div>
+
+                  <!-- Pilihan Murid Mengikut Tahun 4, 5 & 6 (Klik untuk buka Modal) -->
+                  <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <label class="block text-xs font-bold text-primary">Pilih Murid Terlibat <span class="text-red-500">*</span></label>
+                      <div class="flex items-center gap-2">
+                        <span id="pajskSelectedCountBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-primary text-white">0 dipilih</span>
+                        <button type="button" onclick="clearPajskSelectedMurid()" class="text-[11px] font-semibold text-red-600 hover:underline">Reset</button>
+                      </div>
+                    </div>
+
+                    <p class="text-[11px] text-slate-500">Klik butang tahun di bawah untuk membuka senarai semua murid dalam paparan modal.</p>
+
+                    <!-- Tab/Butang Tahun 4, 5, 6 untuk Buka Modal -->
+                    <div class="grid grid-cols-3 gap-1.5 bg-slate-200/70 p-1 rounded-xl">
+                      <button type="button" onclick="openPajskMuridModal('Tahun 4')" id="tab-pajsk-Tahun 4" class="pajsk-tahun-tab py-2 rounded-lg text-xs font-bold bg-white hover:bg-primary hover:text-white text-primary shadow-xs transition-all">
+                        Tahun 4 (<span id="count-tab-Tahun 4">0</span>)
+                      </button>
+                      <button type="button" onclick="openPajskMuridModal('Tahun 5')" id="tab-pajsk-Tahun 5" class="pajsk-tahun-tab py-2 rounded-lg text-xs font-bold bg-white hover:bg-primary hover:text-white text-primary shadow-xs transition-all">
+                        Tahun 5 (<span id="count-tab-Tahun 5">0</span>)
+                      </button>
+                      <button type="button" onclick="openPajskMuridModal('Tahun 6')" id="tab-pajsk-Tahun 6" class="pajsk-tahun-tab py-2 rounded-lg text-xs font-bold bg-white hover:bg-primary hover:text-white text-primary shadow-xs transition-all">
+                        Tahun 6 (<span id="count-tab-Tahun 6">0</span>)
+                      </button>
+                    </div>
+
+                    <!-- Ruangan Paparan Nama Murid yang Telah Dipilih -->
+                    <div class="pt-1">
+                      <p class="text-[11px] font-semibold text-slate-600 mb-1.5">Senarai Murid Dipilih:</p>
+                      <div id="pajskSelectedMuridList" class="min-h-[42px] max-h-36 overflow-y-auto bg-white border border-dashed border-slate-300 rounded-xl p-2 flex flex-wrap gap-1.5 items-start">
+                        <span class="text-[11px] text-slate-400 italic px-1 py-0.5">Belum ada murid dipilih.</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Medan Anugerah (Hanya dipaparkan jika Perkara = Anugerah Khas) -->
+                  <div id="pajskAnugerahContainer" class="hidden">
+                    <label class="block text-xs font-semibold text-primary mb-1">Anugerah <span class="text-red-500">*</span></label>
+                    <input type="text" id="pajsk_anugerah" placeholder="Contoh: Tokoh Kokurikulum / Anugerah Nilam" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-accent">
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="sm:col-span-2">
+                      <label class="block text-xs font-semibold text-primary mb-1">Nama Program / Pertandingan <span class="text-red-500">*</span></label>
+                      <input type="text" id="pajsk_program" required placeholder="Contoh: Kejohanan Olahraga MSSD" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-accent">
+                    </div>
+                    <div>
+                      <label class="block text-xs font-semibold text-primary mb-1">Tarikh <span class="text-red-500">*</span></label>
+                      <input type="date" id="pajsk_tarikh" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-accent">
+                    </div>
+                  </div>
+
+                  <!-- Bahagian Pemarkahan PAJSK KPM -->
+                  <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+                    <p class="text-xs font-bold text-primary uppercase tracking-wider flex items-center gap-1.5">
+                      <i class="ph-fill ph-calculator text-accentDark"></i> Skema Markah PAJSK KPM
+                    </p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div>
+                        <label class="block text-xs font-semibold text-primary mb-1">Penganjur <span class="text-red-500">*</span></label>
+                        <select id="pajsk_penganjur" required class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-accent">
+                          <option value="" disabled selected>Pilih Penganjur...</option>
+                          <option value="KPM">KPM</option>
+                          <option value="Swasta">Swasta</option>
+                          <option value="Lain-lain">Lain-lain</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label class="block text-xs font-semibold text-primary mb-1">Peringkat <span class="text-red-500">*</span></label>
+                        <select id="pajsk_peringkat" required onchange="calculatePajskScores()" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-accent">
+                          <option value="" disabled selected>Pilih Peringkat...</option>
+                          <option value="Sekolah">Sekolah</option>
+                          <option value="Zon / Daerah">Zon / Daerah</option>
+                          <option value="Negeri">Negeri</option>
+                          <option value="Kebangsaan">Kebangsaan</option>
+                          <option value="Antarabangsa">Antarabangsa</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label class="block text-xs font-semibold text-primary mb-1">Jenis Penglibatan <span class="text-red-500">*</span></label>
+                        <select id="pajsk_jenis_penglibatan" required onchange="calculatePajskScores()" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-accent">
+                          <option value="" disabled selected>Pilih Jenis Penglibatan...</option>
+                          <option value="Pelibatan I - Peserta">Pelibatan I - Peserta</option>
+                          <option value="Pelibatan II - Jawatankuasa / Urusetia">Pelibatan II - Jawatankuasa / Urusetia</option>
+                          <option value="Pelibatan III - Penyokong / Persembahan">Pelibatan III - Penyokong / Persembahan</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div id="pajskPencapaianWrapper">
+                      <label class="block text-xs font-semibold text-primary mb-1">Tahap Pencapaian <span class="text-red-500">*</span></label>
+                      <select id="pajsk_pencapaian" required onchange="calculatePajskScores()" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-accent">
+                        <option value="Penyertaan">Penyertaan Sahaja (Tiada Kedudukan)</option>
+                        <option value="Johan">Johan / Pingat Emas</option>
+                        <option value="Naib Johan">Naib Johan / Pingat Perak</option>
+                        <option value="Ketiga">Tempat Ketiga / Pingat Gangsa</option>
+                        <option value="Keempat">Tempat Keempat / Saguhati</option>
+                      </select>
+                    </div>
+
+                    <!-- Paparan Markah Automatik (Disembunyikan jika Anugerah Khas) -->
+                    <div id="pajskMarkahContainer" class="grid grid-cols-3 gap-2 pt-1">
+                      <div class="bg-blue-50 border border-blue-200 rounded-xl p-2.5 text-center">
+                        <label class="block text-[10px] font-bold text-primary uppercase">Markah Penglibatan</label>
+                        <input type="number" id="pajsk_markah_penglibatan" readonly value="8" class="w-full text-center bg-transparent text-lg font-extrabold text-primary focus:outline-none cursor-default">
+                        <span class="text-[10px] text-slate-400">Automatik (Maks: 20)</span>
+                      </div>
+                      <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-center">
+                        <label class="block text-[10px] font-bold text-emerald-700 uppercase">Markah Pencapaian</label>
+                        <input type="number" id="pajsk_markah_pencapaian" readonly value="0" class="w-full text-center bg-transparent text-lg font-extrabold text-emerald-700 focus:outline-none cursor-default">
+                        <span class="text-[10px] text-slate-400">Automatik (Maks: 20)</span>
+                      </div>
+                      <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-center">
+                        <label class="block text-[10px] font-bold text-amber-800 uppercase">Jumlah Markah</label>
+                        <input type="number" id="pajsk_markah_jumlah" readonly value="8" class="w-full text-center bg-transparent text-lg font-extrabold text-amber-700 focus:outline-none cursor-default">
+                        <span class="text-[10px] text-slate-400">Automatik (Maks: 40)</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <button type="submit" class="w-full py-2.5 rounded-xl bg-primary hover:bg-primaryLight text-white text-sm font-bold shadow-sm transition-colors flex items-center justify-center gap-2">
+                    <i class="ph-fill ph-floppy-disk text-accent text-lg"></i>
+                    <span>Simpan Rekod PAJSK</span>
+                  </button>
+                </form>
+              </div>
+
+              <!-- Senarai Rekod Penglibatan & Pencapaian -->
+              <div class="lg:col-span-7 bg-white/95 rounded-2xl card-shadow p-6 border border-slate-100 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                  <div>
+                    <h3 class="text-lg font-bold text-primary">Senarai Rekod Penglibatan &amp; Pencapaian</h3>
+                    <p class="text-xs text-slate-500">Rekod markah penglibatan dan pencapaian murid mengikut kategori.</p>
+                  </div>
+                  <span id="pajskCountBadge" class="text-xs font-semibold bg-primary/10 text-primary px-3 py-1 rounded-full w-fit">0 Rekod</span>
+                </div>
+
+                <!-- Penapis Senarai PAJSK -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <select id="filterPajskKategori" onchange="resetPajskPageAndRender()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-accent">
+                    <option value="">Semua Kategori</option>
+                    <option value="Unit Beruniform">Unit Beruniform</option>
+                    <option value="Sukan & Permainan">Sukan &amp; Permainan</option>
+                    <option value="Ko-Akademik">Ko-Akademik</option>
+                  </select>
+                  <select id="filterPajskPeringkat" onchange="resetPajskPageAndRender()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-accent">
+                    <option value="">Semua Peringkat</option>
+                    <option value="Sekolah">Sekolah</option>
+                    <option value="Zon / Daerah">Zon / Daerah</option>
+                    <option value="Negeri">Negeri</option>
+                    <option value="Kebangsaan">Kebangsaan</option>
+                    <option value="Antarabangsa">Antarabangsa</option>
+                  </select>
+                  <input type="text" id="filterPajskSearch" oninput="resetPajskPageAndRender()" placeholder="Cari nama murid / program..." class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-accent">
+                </div>
+
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left border-collapse">
+                    <thead>
+                      <tr class="bg-slate-50 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200 text-center">
+                        <th class="py-3 px-3">Tarikh</th>
+                        <th class="py-3 px-3">Program &amp; Peringkat</th>
+                        <th class="py-3 px-3">Tindakan</th>
+                      </tr>
+                    </thead>
+                    <tbody id="tablePajskBody" class="divide-y divide-slate-100 text-sm">
+                      <tr><td colspan="3" class="py-8 text-center text-slate-400">Memuatkan rekod penglibatan &amp; pencapaian...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div id="paginationPajsk" class="flex flex-col sm:flex-row items-center justify-between gap-2 pt-3 border-t border-slate-100 text-xs text-slate-500"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== VIEW 2B-STAT: STATISTIK PENGLIBATAN & PENCAPAIAN ==================== -->
+          <section id="view-statistik-pajsk" class="view-section hidden space-y-6">
+            <div class="bg-white/95 rounded-2xl card-shadow p-6 border border-slate-100 space-y-5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+                <div>
+                  <h2 class="text-lg font-bold text-primary flex items-center gap-2">
+                    <i class="ph-fill ph-chart-bar text-accentDark"></i> Graf Pelibatan &amp; Pencapaian
+                  </h2>
+                  <p class="text-xs text-slate-500">Taburan bilangan pelibatan dan pencapaian murid mengikut peringkat atau kedudukan.</p>
+                </div>
+                <select id="filterPajskGrafType" onchange="renderPajskChart()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-primary focus:outline-none focus:ring-2 focus:ring-accent sm:w-56">
+                  <option value="semua">Semua (Pelibatan &amp; Pencapaian)</option>
+                  <option value="pelibatan">Pelibatan</option>
+                  <option value="pencapaian">Pencapaian</option>
+                </select>
+              </div>
+
+              <!-- Kad Ringkasan Jumlah Rekod & Kebangsaan -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="bg-blue-50/90 rounded-2xl p-4 sm:p-5 border border-blue-200 flex items-center justify-between gap-3">
+                  <div>
+                    <p class="text-[11px] font-bold text-blue-700 uppercase tracking-wider">Jumlah Rekod</p>
+                    <p id="statPajskJumlahRekod" class="text-2xl sm:text-3xl font-extrabold text-blue-900 mt-1">0</p>
+                    <p class="text-[11px] text-blue-600/80 mt-0.5">Jumlah keseluruhan rekod pelibatan &amp; pencapaian</p>
+                  </div>
+                  <div class="w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center text-2xl shrink-0">
+                    <i class="ph-fill ph-list-checks"></i>
+                  </div>
+                </div>
+                <div class="bg-amber-50/90 rounded-2xl p-4 sm:p-5 border border-amber-200 flex items-center justify-between gap-3">
+                  <div>
+                    <p class="text-[11px] font-bold text-amber-700 uppercase tracking-wider">Kebangsaan</p>
+                    <p id="statPajskKebangsaan" class="text-2xl sm:text-3xl font-extrabold text-amber-900 mt-1">0</p>
+                    <p class="text-[11px] text-amber-700/80 mt-0.5">Bilangan rekod peringkat Kebangsaan</p>
+                  </div>
+                  <div class="w-12 h-12 rounded-2xl bg-amber-500 text-white flex items-center justify-center text-2xl shrink-0">
+                    <i class="ph-fill ph-medal"></i>
+                  </div>
+                </div>
+              </div>
+
+              <div class="max-w-3xl mx-auto h-64 sm:h-72 w-full"><canvas id="chartPajskStats"></canvas></div>
+              <p id="emptyChartPajsk" class="hidden py-10 text-center text-sm text-slate-400">Tiada data pelibatan &amp; pencapaian untuk dipaparkan.</p>
+            </div>
+          </section>
+
+          <!-- ==================== VIEW 2C: REKOD PAJSK (RANKING MURID) ==================== -->
+          <section id="view-rekod-pajsk" class="view-section hidden space-y-6">
+            <div class="bg-white/95 rounded-2xl card-shadow p-6 border border-slate-100 space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                <div>
+                  <h2 class="text-lg font-bold text-primary flex items-center gap-2">
+                    <i class="ph-fill ph-ranking text-accentDark"></i> Rekod &amp; Ranking Markah PAJSK Murid
+                  </h2>
+                  <p class="text-xs text-slate-500 mt-0.5">Setiap murid dipaparkan sekali sahaja mengikut ranking markah <strong>pencapaian tertinggi</strong>. Klik nama murid untuk melihat semua rekod penglibatan &amp; pencapaian lain.</p>
+                </div>
+                <span id="rekodPajskCountBadge" class="text-xs font-semibold bg-primary/10 text-primary px-3 py-1 rounded-full w-fit">0 Murid</span>
+              </div>
+
+              <!-- Kad Ringkasan Bilangan Rekod & Bilangan Murid -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="bg-blue-50/90 rounded-2xl p-4 sm:p-5 border border-blue-200 flex items-center justify-between gap-3">
+                  <div>
+                    <p class="text-[11px] font-bold text-blue-700 uppercase tracking-wider">Bilangan Rekod</p>
+                    <p id="statRekodPajskProgram" class="text-2xl sm:text-3xl font-extrabold text-blue-900 mt-1">0</p>
+                    <p class="text-[11px] text-blue-600/80 mt-0.5">Program / pertandingan direkodkan</p>
+                  </div>
+                  <div class="w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center text-2xl shrink-0">
+                    <i class="ph-fill ph-trophy"></i>
+                  </div>
+                </div>
+                <div class="bg-emerald-50/90 rounded-2xl p-4 sm:p-5 border border-emerald-200 flex items-center justify-between gap-3">
+                  <div>
+                    <p class="text-[11px] font-bold text-emerald-700 uppercase tracking-wider">Bilangan Murid</p>
+                    <p id="statRekodPajskMurid" class="text-2xl sm:text-3xl font-extrabold text-emerald-900 mt-1">0</p>
+                    <p class="text-[11px] text-emerald-700/80 mt-0.5">Murid unik yang terlibat</p>
+                  </div>
+                  <div class="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-2xl shrink-0">
+                    <i class="ph-fill ph-users-three"></i>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Penapis Kategori, Tahun & Carian Nama -->
+              <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                <select id="filterRekodPajskKategori" onchange="renderRekodPajskRankingTable()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-accent">
+                  <option value="">Semua Kategori</option>
+                  <option value="Unit Beruniform">Unit Beruniform</option>
+                  <option value="Sukan & Permainan">Sukan &amp; Permainan</option>
+                  <option value="Ko-Akademik">Ko-Akademik</option>
+                </select>
+                <select id="filterRekodPajskTahun" onchange="renderRekodPajskRankingTable()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-accent">
+                  <option value="">Semua Tahun</option>
+                  <option value="Tahun 4">Tahun 4</option>
+                  <option value="Tahun 5">Tahun 5</option>
+                  <option value="Tahun 6">Tahun 6</option>
+                </select>
+                <div class="sm:col-span-2 relative">
+                  <i class="ph ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                  <input type="text" id="filterRekodPajskSearch" oninput="renderRekodPajskRankingTable()" placeholder="Cari nama murid atau kelas..." class="w-full pl-8 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-accent">
+                </div>
+              </div>
+
+              <div class="overflow-x-auto border border-slate-200/80 rounded-xl">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-slate-50 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200 text-center">
+                      <th class="py-3 px-3 w-16">Rank</th>
+                      <th class="py-3 px-3 text-left">Nama Murid</th>
+                      <th class="py-3 px-3">Kelas</th>
+                      <th class="py-3 px-3 text-left">Pencapaian Tertinggi</th>
+                      <th class="py-3 px-3">Markah Tertinggi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbodyRekodPajskRanking" class="divide-y divide-slate-100 text-xs sm:text-sm">
+                    <tr><td colspan="5" class="py-8 text-center text-slate-400">Tiada rekod PAJSK ditemui.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== VIEW 2D: FAIL UNIT - CARTA ORGANISASI ==================== -->
+          <section id="view-carta-organisasi" class="view-section hidden space-y-6">
+            <div class="bg-white/95 rounded-2xl card-shadow p-6 border border-slate-100 space-y-4">
+              <div class="border-b border-slate-100 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-lg font-bold text-primary flex items-center gap-2">
+                    <i class="ph-fill ph-tree-structure text-accentDark"></i> Carta Organisasi Unit Kokurikulum
+                  </h2>
+                  <p class="text-xs text-slate-500 mt-0.5">Lengkapkan jawatankuasa induk dan 2 orang AJK bagi setiap tahun, kemudian simpan atau jana fail PDF rasmi.</p>
+                </div>
+                <button type="button" onclick="resetFormCartaOrganisasi()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold w-fit">
+                  Kosongkan Borang
+                </button>
+              </div>
+
+              <form id="formCartaOrganisasi" onsubmit="submitFormCartaOrganisasi(event)" class="space-y-5">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                  <div>
+                    <label class="block text-xs font-semibold text-primary mb-1">Kategori Kokurikulum <span class="text-red-500">*</span></label>
+                    <select id="carta_kategori" required onchange="updateCartaUnitDropdown()" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-accent">
+                      <option value="">Pilih Kategori...</option>
+                      <option value="Unit Beruniform">Unit Beruniform</option>
+                      <option value="Kelab & Persatuan">Kelab &amp; Persatuan</option>
+                      <option value="Sukan & Permainan">Sukan &amp; Permainan</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-primary mb-1">Unit Kokurikulum <span class="text-red-500">*</span></label>
+                    <select id="carta_unit" required onchange="onCartaUnitChange()" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-accent">
+                      <option value="">Pilih Unit...</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-primary mb-1">Tahun / Sesi</label>
+                    <input type="text" id="carta_sesi" value="2026" placeholder="Contoh: 2026" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-accent">
+                  </div>
+                </div>
+                <!-- Jawatankuasa Induk & AJK (Dikunci sehingga Kategori & Unit dipilih) -->
+                <fieldset id="cartaFieldsFieldset" disabled class="space-y-5 disabled:opacity-55 disabled:pointer-events-none transition-opacity">
+                <!-- Jawatankuasa Induk -->
+                <div class="space-y-3">
+                  <h3 class="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
+                    <i class="ph-fill ph-crown text-accentDark"></i> Ahli Jawatankuasa Induk
+                  </h3>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    <div>
+                      <label class="block text-xs font-semibold text-primary mb-1">Pengerusi <span class="text-red-500">*</span></label>
+                      <input type="text" id="carta_pengerusi" required list="cartaMuridDatalist" placeholder="Nama Pengerusi" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-accent">
+                    </div>
+                    <div>
+                      <label class="block text-xs font-semibold text-primary mb-1">Naib Pengerusi <span class="text-red-500">*</span></label>
+                      <input type="text" id="carta_naib_pengerusi" required list="cartaMuridDatalist" placeholder="Nama Naib Pengerusi" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-accent">
+                    </div>
+                    <div>
+                      <label class="block text-xs font-semibold text-primary mb-1">Setiausaha <span class="text-red-500">*</span></label>
+                      <input type="text" id="carta_setiausaha" required list="cartaMuridDatalist" placeholder="Nama Setiausaha" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-accent">
+                    </div>
+                    <div>
+                      <label class="block text-xs font-semibold text-primary mb-1">Naib Setiausaha</label>
+                      <input type="text" id="carta_naib_setiausaha" list="cartaMuridDatalist" placeholder="Nama Naib Setiausaha" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-accent">
+                    </div>
+                    <div>
+                      <label class="block text-xs font-semibold text-primary mb-1">Bendahari <span class="text-red-500">*</span></label>
+                      <input type="text" id="carta_bendahari" required list="cartaMuridDatalist" placeholder="Nama Bendahari" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-accent">
+                    </div>
+                    <div>
+                      <label class="block text-xs font-semibold text-primary mb-1">Naib Bendahari</label>
+                      <input type="text" id="carta_naib_bendahari" list="cartaMuridDatalist" placeholder="Nama Naib Bendahari" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-accent">
+                    </div>
+                  </div>
+                </div>
+
+                <!-- AJK 2 Orang Bagi Setiap Tahun -->
+                <div class="space-y-3">
+                  <h3 class="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
+                    <i class="ph-fill ph-users-three text-accentDark"></i> Ahli Jawatankuasa (AJK) Mengikut Tahun (2 Orang Setiap Tahun)
+                  </h3>
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-3.5 space-y-2.5">
+                      <p class="text-xs font-bold text-blue-800">AJK Tahun 4</p>
+                      <input type="text" id="carta_ajk_t4_1" list="cartaMuridT4Datalist" placeholder="AJK Tahun 4 (1)" class="w-full px-3 py-2 bg-white border border-blue-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-accent">
+                      <input type="text" id="carta_ajk_t4_2" list="cartaMuridT4Datalist" placeholder="AJK Tahun 4 (2)" class="w-full px-3 py-2 bg-white border border-blue-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-accent">
+                    </div>
+                    <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5 space-y-2.5">
+                      <p class="text-xs font-bold text-emerald-800">AJK Tahun 5</p>
+                      <input type="text" id="carta_ajk_t5_1" list="cartaMuridT5Datalist" placeholder="AJK Tahun 5 (1)" class="w-full px-3 py-2 bg-white border border-emerald-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-accent">
+                      <input type="text" id="carta_ajk_t5_2" list="cartaMuridT5Datalist" placeholder="AJK Tahun 5 (2)" class="w-full px-3 py-2 bg-white border border-emerald-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-accent">
+                    </div>
+                    <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3.5 space-y-2.5">
+                      <p class="text-xs font-bold text-amber-800">AJK Tahun 6</p>
+                      <input type="text" id="carta_ajk_t6_1" list="cartaMuridT6Datalist" placeholder="AJK Tahun 6 (1)" class="w-full px-3 py-2 bg-white border border-amber-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-accent">
+                      <input type="text" id="carta_ajk_t6_2" list="cartaMuridT6Datalist" placeholder="AJK Tahun 6 (2)" class="w-full px-3 py-2 bg-white border border-amber-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-accent">
+                    </div>
+                  </div>
+                </div>
+                </fieldset>
+
+                <!-- Datalist Autocomplete Nama Murid Unit -->
+                <datalist id="cartaMuridDatalist"></datalist>
+                <datalist id="cartaMuridT4Datalist"></datalist>
+                <datalist id="cartaMuridT5Datalist"></datalist>
+                <datalist id="cartaMuridT6Datalist"></datalist>
+
+                <div class="flex flex-wrap justify-end gap-2.5 pt-2 border-t border-slate-100">
+                  <button type="button" onclick="generateCartaPDFfromForm()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-primary text-sm font-bold shadow-sm transition-all">
+                    <i class="ph-fill ph-file-pdf text-lg"></i>
+                    <span>Jana PDF Carta</span>
+                  </button>
+                  <button type="submit" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-primary hover:bg-primaryLight text-white text-sm font-bold shadow-md transition-all">
+                    <i class="ph-fill ph-floppy-disk text-accent text-lg"></i>
+                    <span>Simpan Carta Organisasi</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Senarai Carta Organisasi Tersimpan -->
+            <div class="bg-white/95 rounded-2xl card-shadow p-6 border border-slate-100 space-y-4">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div>
+                  <h3 class="text-base sm:text-lg font-bold text-primary">Senarai Carta Organisasi Tersimpan</h3>
+                  <p class="text-xs text-slate-500">Klik Edit untuk mengemaskini semula atau PDF untuk memuat turun.</p>
+                </div>
+                <span id="cartaCountBadge" class="text-xs font-semibold bg-primary/10 text-primary px-3 py-1 rounded-full">0 Unit</span>
+              </div>
+
+              <!-- Penapis Kategori & Unit Senarai Carta Organisasi -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <select id="filterCartaKategori" onchange="updateFilterCartaUnit()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-accent">
+                  <option value="">Semua Kategori</option>
+                  <option value="Unit Beruniform">Unit Beruniform</option>
+                  <option value="Kelab & Persatuan">Kelab &amp; Persatuan</option>
+                  <option value="Sukan & Permainan">Sukan &amp; Permainan</option>
+                </select>
+                <select id="filterCartaUnit" onchange="renderCartaTable()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-accent">
+                  <option value="">Semua Unit</option>
+                </select>
+              </div>
+
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-slate-50 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200 text-center">
+                      <th class="py-3 px-3 w-32">Tarikh</th>
+                      <th class="py-3 px-3 text-left">Unit</th>
+                      <th class="py-3 px-3 w-44">Tindakan</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tableCartaBody" class="divide-y divide-slate-100 text-xs sm:text-sm">
+                    <tr><td colspan="3" class="py-8 text-center text-slate-400">Belum ada carta organisasi disimpan.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== VIEW 2E: FAIL UNIT - PELAPORAN (PROFIL MURID) ==================== -->
+          <section id="view-pelaporan-unit" class="view-section hidden space-y-6">
+            <div class="bg-white/95 rounded-2xl card-shadow p-6 border border-slate-100 space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                <div>
+                  <h2 class="text-lg font-bold text-primary flex items-center gap-2">
+                    <i class="ph-fill ph-user-list text-accentDark"></i> Pelaporan &amp; Profil Kokurikulum Murid
+                  </h2>
+                  <p class="text-xs text-slate-500 mt-0.5">Paparkan profil setiap murid dan muat turun PDF lengkap kehadiran mengikut kategori, peratusan, jawatan serta pelibatan &amp; pencapaian.</p>
+                </div>
+                <span id="pelaporanMuridCountBadge" class="text-xs font-semibold bg-primary/10 text-primary px-3 py-1 rounded-full w-fit">0 Murid</span>
+              </div>
+
+              <!-- Penapis Tahun, Kelas & Carian Nama -->
+              <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                <select id="filterPelaporanTahun" onchange="renderPelaporanMuridTable()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-accent">
+                  <option value="">Semua Tahun</option>
+                  <option value="Tahun 3">Tahun 3</option>
+                  <option value="Tahun 4">Tahun 4</option>
+                  <option value="Tahun 5">Tahun 5</option>
+                  <option value="Tahun 6">Tahun 6</option>
+                </select>
+                <select id="filterPelaporanKelas" onchange="renderPelaporanMuridTable()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-accent">
+                  <option value="">Semua Kelas</option>
+                </select>
+                <div class="sm:col-span-2 relative">
+                  <i class="ph ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                  <input type="text" id="filterPelaporanSearch" oninput="renderPelaporanMuridTable()" placeholder="Cari nama murid..." class="w-full pl-8 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-accent">
+                </div>
+              </div>
+
+              <div class="overflow-x-auto border border-slate-200/80 rounded-xl">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-slate-50 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200 text-center">
+                      <th class="py-3 px-3 w-12">Bil</th>
+                      <th class="py-3 px-3 text-left">Nama Murid</th>
+                      <th class="py-3 px-3">Tahun / Kelas</th>
+                      <th class="py-3 px-3 text-left">Unit Kokurikulum</th>
+                      <th class="py-3 px-3">Tindakan</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbodyPelaporanMurid" class="divide-y divide-slate-100 text-xs sm:text-sm">
+                    <tr><td colspan="5" class="py-8 text-center text-slate-400">Memuatkan senarai murid...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== VIEW 3: ADMIN - PENGURUSAN UNIT ==================== -->
+          <section id="view-unit" class="view-section hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <div class="lg:col-span-4 bg-white/95 rounded-2xl card-shadow p-6 border border-slate-100 h-fit">
+                <div class="mb-4 border-b border-slate-100 pb-3">
+                  <h2 class="text-lg font-bold text-primary">Daftar Unit Kokurikulum</h2>
+                  <p class="text-xs text-slate-500">Tambah unit baharu mengikut kategori utama.</p>
+                </div>
+
+                <form id="formUnit" onsubmit="submitFormUnit(event)" class="space-y-4">
+                  <div>
+                    <label class="block text-xs font-semibold text-primary mb-1">Kategori <span class="text-red-500">*</span></label>
+                    <select id="kategori_unit" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-accent">
+                      <option value="">Pilih Kategori...</option>
+                      <option value="Unit Beruniform">Unit Beruniform</option>
+                      <option value="Kelab & Persatuan">Kelab &amp; Persatuan</option>
+                      <option value="Sukan & Permainan">Sukan &amp; Permainan</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-primary mb-1">Nama Unit <span class="text-red-500">*</span></label>
+                    <input type="text" id="nama_unit" required placeholder="Contoh: Pengakap / Kelab STEM" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-accent">
+                  </div>
+                  <button type="submit" class="w-full py-2.5 rounded-xl bg-primary hover:bg-primaryLight text-white text-sm font-bold shadow-sm transition-colors">
+                    Daftar Unit
+                  </button>
+                </form>
+              </div>
+
+              <div class="lg:col-span-8 bg-white/95 rounded-2xl card-shadow p-6 border border-slate-100 space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                  <h3 class="text-lg font-bold text-primary">Senarai Unit Berdaftar</h3>
+                  <span id="unitCountBadge" class="text-xs font-semibold bg-primary/10 text-primary px-3 py-1 rounded-full">0 Unit</span>
+                </div>
+
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left border-collapse">
+                    <thead>
+                      <tr class="bg-slate-50 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
+                        <th class="py-3 px-3 w-12">Bil</th>
+                        <th class="py-3 px-3">Kategori</th>
+                        <th class="py-3 px-3">Nama Unit</th>
+                        <th class="py-3 px-3 text-right">Tindakan</th>
+                      </tr>
+                    </thead>
+                    <tbody id="tableUnitBody" class="divide-y divide-slate-100 text-sm">
+                      <tr><td colspan="4" class="py-8 text-center text-slate-400">Memuatkan senarai unit...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div id="paginationUnit" class="flex flex-col sm:flex-row items-center justify-between gap-2 pt-3 border-t border-slate-100 text-xs text-slate-500"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== VIEW 4: ADMIN - DATA MURID ==================== -->
+          <section id="view-murid" class="view-section hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <!-- Borang Daftar Murid & Muat Naik CSV -->
+              <div class="lg:col-span-4 space-y-6">
+                <div class="bg-white/95 rounded-2xl card-shadow p-6 border border-slate-100">
+                  <div class="mb-4 border-b border-slate-100 pb-3">
+                    <h2 class="text-lg font-bold text-primary">Daftar Murid Baharu</h2>
+                    <p class="text-xs text-slate-500">Masukkan butiran murid dan keahlian unit kokurikulum.</p>
+                  </div>
+
+                  <form id="formMurid" onsubmit="submitFormMurid(event)" class="space-y-3">
+                    <div>
+                      <label class="block text-xs font-semibold text-primary mb-1">Nama Penuh Murid <span class="text-red-500">*</span></label>
+                      <input type="text" id="nama_murid" required placeholder="Nama penuh seperti dalam APDM" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-accent">
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                      <div>
+                        <label class="block text-xs font-semibold text-primary mb-1">Jantina <span class="text-red-500">*</span></label>
+                        <select id="jantina_murid" required class="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-accent">
+                          <option value="">Pilih...</option>
+                          <option value="Lelaki">Lelaki</option>
+                          <option value="Perempuan">Perempuan</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label class="block text-xs font-semibold text-primary mb-1">Tahun <span class="text-red-500">*</span></label>
+                        <select id="tahun_murid" required class="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-accent">
+                          <option value="">Pilih...</option>
+                          <option value="Tahun 3">Tahun 3</option>
+                          <option value="Tahun 4">Tahun 4</option>
+                          <option value="Tahun 5">Tahun 5</option>
+                          <option value="Tahun 6">Tahun 6</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label class="block text-xs font-semibold text-primary mb-1">Kelas <span class="text-red-500">*</span></label>
+                        <input type="text" id="kelas_murid" required placeholder="Amanah" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-accent">
+                      </div>
+                    </div>
+                    <div>
+                      <label class="block text-xs font-semibold text-primary mb-1">Unit Beruniform</label>
+                      <select id="ub_murid" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-accent"></select>
+                    </div>
+                    <div>
+                      <label class="block text-xs font-semibold text-primary mb-1">Kelab &amp; Persatuan</label>
+                      <select id="kp_murid" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-accent"></select>
+                    </div>
+                    <div>
+                      <label class="block text-xs font-semibold text-primary mb-1">Sukan &amp; Permainan</label>
+                      <select id="sp_murid" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-accent"></select>
+                    </div>
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-primary hover:bg-primaryLight text-white text-sm font-bold shadow-sm transition-colors">
+                      Simpan Rekod Murid
+                    </button>
+                  </form>
+                </div>
+
+                <!-- Muat Naik Pukal CSV Murid -->
+                <div class="bg-white/95 rounded-2xl card-shadow p-6 border border-slate-100 space-y-3">
+                  <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-bold text-primary">Muat Naik Pukal (CSV)</h3>
+                    <button type="button" onclick="downloadMuridCsvTemplate()" class="text-xs font-semibold text-blue-600 hover:underline flex items-center gap-1">
+                      <i class="ph ph-download-simple"></i> Templat CSV
+                    </button>
+                  </div>
+                  <p class="text-xs text-slate-500">Format lajur: Nama, Jantina, Tahun, Kelas, Unit Beruniform, Kelab Persatuan, Sukan Permainan</p>
+                  <input type="file" id="csvFileInput" accept=".csv" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-200 file:text-primary">
+                  <button type="button" onclick="processCSVUpload()" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors">
+                    Muat Naik Fail CSV Murid
+                  </button>
+                </div>
+              </div>
+
+              <!-- Senarai Murid Berdaftar -->
+              <div class="lg:col-span-8 bg-white/95 rounded-2xl card-shadow p-6 border border-slate-100 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                  <h3 class="text-lg font-bold text-primary">Senarai Murid Berdaftar</h3>
+                  <div class="flex items-center gap-2">
+                    <span id="muridCountBadge" class="text-xs font-semibold bg-primary/10 text-primary px-3 py-1 rounded-full">0 Murid</span>
+                    <button type="button" onclick="exportMuridExcel()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-colors">
+                      <i class="ph ph-microsoft-excel-logo text-base"></i> Muat Turun Excel
+                    </button>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                  <select id="filterMuridKategori" onchange="updateFilterMuridUnit()" class="px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+                    <option value="">Semua Kategori</option>
+                    <option value="Unit Beruniform">Unit Beruniform</option>
+                    <option value="Kelab & Persatuan">Kelab &amp; Persatuan</option>
+                    <option value="Sukan & Permainan">Sukan &amp; Permainan</option>
+                  </select>
+                  <select id="filterMuridUnit" onchange="resetMuridPageAndRender()" class="px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+                    <option value="">Semua Unit</option>
+                  </select>
+                  <select id="filterMuridJantina" onchange="resetMuridPageAndRender()" class="px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+                    <option value="">Semua Jantina</option>
+                    <option value="Lelaki">Lelaki</option>
+                    <option value="Perempuan">Perempuan</option>
+                  </select>
+                  <select id="filterMuridTahun" onchange="resetMuridPageAndRender()" class="px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+                    <option value="">Semua Tahun</option>
+                  </select>
+                  <select id="filterMuridKelas" onchange="resetMuridPageAndRender()" class="px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+                    <option value="">Semua Kelas</option>
+                  </select>
+                </div>
+
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left border-collapse">
+                    <thead>
+                      <tr class="bg-slate-50 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
+                        <th class="py-3 px-3 w-12">Bil</th>
+                        <th class="py-3 px-3">Nama &amp; Jantina</th>
+                        <th class="py-3 px-3">Tahun / Kelas</th>
+                        <th class="py-3 px-3">Unit Kokurikulum</th>
+                        <th class="py-3 px-3 text-right">Tindakan</th>
+                      </tr>
+                    </thead>
+                    <tbody id="tableMuridBody" class="divide-y divide-slate-100 text-sm">
+                      <tr><td colspan="5" class="py-8 text-center text-slate-400">Memuatkan senarai murid...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div id="paginationMurid" class="flex flex-col sm:flex-row items-center justify-between gap-2 pt-3 border-t border-slate-100 text-xs text-slate-500"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== VIEW 5: ADMIN - DATA GURU ==================== -->
+          <section id="view-guru" class="view-section hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <div class="lg:col-span-4 space-y-6">
+                <div class="bg-white/95 rounded-2xl card-shadow p-6 border border-slate-100">
+                  <div class="mb-4 border-b border-slate-100 pb-3">
+                    <h2 class="text-lg font-bold text-primary">Daftar Guru Penasihat</h2>
+                    <p class="text-xs text-slate-500">Tetapkan agihan tugas kokurikulum guru.</p>
+                  </div>
+
+                  <form id="formGuru" onsubmit="submitFormGuru(event)" class="space-y-3">
+                    <div>
+                      <label class="block text-xs font-semibold text-primary mb-1">Nama Penuh Guru <span class="text-red-500">*</span></label>
+                      <input type="text" id="nama_guru" required placeholder="Contoh: Cikgu Ahmad bin Ali" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-accent">
+                    </div>
+                    <div>
+                      <label class="block text-xs font-semibold text-primary mb-1">Unit Beruniform</label>
+                      <select id="ub_guru" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-accent"></select>
+                    </div>
+                    <div>
+                      <label class="block text-xs font-semibold text-primary mb-1">Kelab &amp; Persatuan</label>
+                      <select id="kp_guru" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-accent"></select>
+                    </div>
+                    <div>
+                      <label class="block text-xs font-semibold text-primary mb-1">Sukan &amp; Permainan</label>
+                      <select id="sp_guru" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-accent"></select>
+                    </div>
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-primary hover:bg-primaryLight text-white text-sm font-bold shadow-sm transition-colors">
+                      Simpan Rekod Guru
+                    </button>
+                  </form>
+                </div>
+
+                <div class="bg-white/95 rounded-2xl card-shadow p-6 border border-slate-100 space-y-3">
+                  <h3 class="text-sm font-bold text-primary">Muat Naik Pukal Guru (CSV)</h3>
+                  <p class="text-xs text-slate-500">Format: Nama Guru, Unit Beruniform, Kelab Persatuan, Sukan Permainan</p>
+                  <input type="file" id="csvGuruInput" accept=".csv" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-200 file:text-primary">
+                  <button type="button" onclick="processCSVGuruUpload()" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors">
+                    Muat Naik Fail CSV Guru
+                  </button>
+                </div>
+              </div>
+
+              <div class="lg:col-span-8 bg-white/95 rounded-2xl card-shadow p-6 border border-slate-100 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                  <h3 class="text-lg font-bold text-primary">Senarai Guru Penasihat</h3>
+                  <div class="flex items-center gap-2">
+                    <span id="guruCountBadge" class="text-xs font-semibold bg-primary/10 text-primary px-3 py-1 rounded-full">0 Guru</span>
+                    <button type="button" onclick="exportGuruExcel()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-colors">
+                      <i class="ph ph-microsoft-excel-logo text-base"></i> Muat Turun Excel
+                    </button>
+                  </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left border-collapse">
+                    <thead>
+                      <tr class="bg-slate-50 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
+                        <th class="py-3 px-3 w-12">Bil</th>
+                        <th class="py-3 px-3">Nama Guru</th>
+                        <th class="py-3 px-3">Unit Kokurikulum</th>
+                        <th class="py-3 px-3 text-right">Tindakan</th>
+                      </tr>
+                    </thead>
+                    <tbody id="tableGuruBody" class="divide-y divide-slate-100 text-sm">
+                      <tr><td colspan="4" class="py-8 text-center text-slate-400">Memuatkan senarai guru...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div id="paginationGuru" class="flex flex-col sm:flex-row items-center justify-between gap-2 pt-3 border-t border-slate-100 text-xs text-slate-500"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== VIEW 6: ADMIN - STATISTIK ==================== -->
+          <section id="view-statistik" class="view-section hidden space-y-6">
+            <div class="bg-white/95 rounded-2xl card-shadow p-6 border border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h2 class="text-lg font-bold text-primary flex items-center gap-2">
+                  <i class="ph-fill ph-chart-bar text-accentDark"></i> Statistik Keahlian Murid (Lelaki &amp; Perempuan)
+                </h2>
+                <p id="statTiadaJantinaNote" class="text-xs text-slate-500 mt-0.5">Taburan ahli unit mengikut kategori kokurikulum.</p>
+              </div>
+              <div class="w-full sm:w-52">
+                <select id="filterStatTahun" onchange="renderStatistikCharts()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-accent">
+                  <option value="">Semua Tahun</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Kad Ringkasan Jantina -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+              <div class="bg-white/95 rounded-2xl card-shadow p-5 border border-slate-100">
+                <p class="text-xs font-bold text-slate-500 uppercase">Jumlah Keseluruhan Murid</p>
+                <p id="statTotalMurid" class="text-3xl font-extrabold text-primary mt-1">0</p>
+              </div>
+              <div class="bg-blue-50/90 rounded-2xl card-shadow p-5 border border-blue-200 flex items-center justify-between">
+                <div>
+                  <p class="text-xs font-bold text-blue-700 uppercase">Murid Lelaki</p>
+                  <p id="statTotalLelaki" class="text-3xl font-extrabold text-blue-800 mt-1">0</p>
+                </div>
+                <span id="statPercentLelaki" class="px-3 py-1 rounded-full bg-blue-600 text-white text-xs font-bold">0%</span>
+              </div>
+              <div class="bg-pink-50/90 rounded-2xl card-shadow p-5 border border-pink-200 flex items-center justify-between">
+                <div>
+                  <p class="text-xs font-bold text-pink-700 uppercase">Murid Perempuan</p>
+                  <p id="statTotalPerempuan" class="text-3xl font-extrabold text-pink-800 mt-1">0</p>
+                </div>
+                <span id="statPercentPerempuan" class="px-3 py-1 rounded-full bg-pink-600 text-white text-xs font-bold">0%</span>
+              </div>
+            </div>
+
+            <!-- Graf Palang Berkembar 3 Kategori -->
+            <div class="space-y-6">
+              <div class="bg-white/95 rounded-2xl card-shadow p-6 border border-slate-100">
+                <div class="flex items-center justify-between mb-4">
+                  <h3 class="text-base font-bold text-primary">Unit Beruniform</h3>
+                  <span id="statBadgeUB" class="text-xs font-semibold bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full">Jumlah: 0</span>
+                </div>
+                <div class="h-72"><canvas id="chartUB"></canvas></div>
+                <p id="emptyChartUB" class="hidden py-10 text-center text-sm text-slate-400">Tiada data bagi kategori Unit Beruniform.</p>
+              </div>
+
+              <div class="bg-white/95 rounded-2xl card-shadow p-6 border border-slate-100">
+                <div class="flex items-center justify-between mb-4">
+                  <h3 class="text-base font-bold text-primary">Kelab &amp; Persatuan</h3>
+                  <span id="statBadgeKP" class="text-xs font-semibold bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full">Jumlah: 0</span>
+                </div>
+                <div class="h-72"><canvas id="chartKP"></canvas></div>
+                <p id="emptyChartKP" class="hidden py-10 text-center text-sm text-slate-400">Tiada data bagi kategori Kelab &amp; Persatuan.</p>
+              </div>
+
+              <div class="bg-white/95 rounded-2xl card-shadow p-6 border border-slate-100">
+                <div class="flex items-center justify-between mb-4">
+                  <h3 class="text-base font-bold text-primary">Sukan &amp; Permainan</h3>
+                  <span id="statBadgeSP" class="text-xs font-semibold bg-amber-50 text-amber-700 px-3 py-1 rounded-full">Jumlah: 0</span>
+                </div>
+                <div class="h-72"><canvas id="chartSP"></canvas></div>
+                <p id="emptyChartSP" class="hidden py-10 text-center text-sm text-slate-400">Tiada data bagi kategori Sukan &amp; Permainan.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== VIEW 7: ADMIN - TETAPAN ==================== -->
+          <section id="view-tetapan" class="view-section hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <div class="lg:col-span-7 bg-white/95 rounded-2xl card-shadow p-6 border border-slate-100">
+                <div class="mb-4 border-b border-slate-100 pb-3">
+                  <h2 class="text-lg font-bold text-primary">Tetapan Identiti &amp; Keselamatan Admin</h2>
+                  <p class="text-xs text-slate-500">Sesuaikan nama sekolah, logo rasmi, latar belakang dan kata laluan admin.</p>
+                </div>
+
+                <form onsubmit="submitFormTetapan(event)" class="space-y-4">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label class="block text-xs font-semibold text-primary mb-1">Nama Sekolah</label>
+                      <input type="text" id="set_nama_sekolah" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                    </div>
+                    <div>
+                      <label class="block text-xs font-semibold text-primary mb-1">Masa Perjumpaan Mingguan (Default)</label>
+                      <input type="text" id="set_masa_perjumpaan" required placeholder="Contoh: 2:00 - 4:00 Petang" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label class="block text-xs font-semibold text-primary mb-1">Logo Rasmi Sekolah</label>
+                      <input type="file" id="set_logo_input" accept="image/*" onchange="handleSettingImage(event, 'logo')" class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-200 file:text-primary">
+                      <div class="mt-2 flex items-center gap-3">
+                        <img id="previewLogoImg" src="" alt="Pratonton Logo" class="hidden h-12 w-12 object-contain rounded-lg border border-slate-200 p-1 bg-slate-50">
+                        <button type="button" onclick="clearSettingImage('logo')" class="text-xs text-red-600 hover:underline font-medium">Padam Logo</button>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label class="block text-xs font-semibold text-primary mb-1">Gambar Latar Belakang</label>
+                      <input type="file" id="set_bg_input" accept="image/*" onchange="handleSettingImage(event, 'bg')" class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-200 file:text-primary">
+                      <div class="mt-2 flex items-center gap-3">
+                        <img id="previewBgImg" src="" alt="Pratonton Latar Belakang" class="hidden h-12 w-20 object-cover rounded-lg border border-slate-200">
+                        <button type="button" onclick="clearSettingImage('bg')" class="text-xs text-red-600 hover:underline font-medium">Padam Latar</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label class="block text-xs font-semibold text-primary mb-1">ID Pengguna Admin</label>
+                      <input type="text" id="set_admin_id" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                    </div>
+                    <div>
+                      <label class="block text-xs font-semibold text-primary mb-1">Kata Laluan Admin</label>
+                      <input type="text" id="set_admin_pass" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                    </div>
+                  </div>
+
+                  <button type="submit" class="px-6 py-2.5 rounded-xl bg-primary hover:bg-primaryLight text-white text-sm font-bold shadow-sm transition-colors">
+                    Simpan Tetapan
+                  </button>
+                </form>
+              </div>
+
+              <!-- Pengurusan Data Tahun Baharu -->
+              <div class="lg:col-span-5 bg-white/95 rounded-2xl card-shadow p-6 border border-red-200 space-y-4 h-fit">
+                <div class="border-b border-red-100 pb-3">
+                  <h3 class="text-lg font-bold text-red-700 flex items-center gap-2">
+                    <i class="ph-fill ph-warning-octagon"></i> Pengurusan Data Tahun Baharu
+                  </h3>
+                  <p class="text-xs text-red-600/80 mt-0.5">Tindakan di bawah akan memadam data secara kekal daripada pangkalan data.</p>
+                </div>
+
+                <div class="space-y-2.5">
+                  <button type="button" onclick="confirmDeleteAllUnit()" class="w-full py-2.5 px-4 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold border border-red-200 flex items-center justify-between transition-colors">
+                    <span>Padam Semua Unit Kokurikulum</span>
+                    <i class="ph ph-trash text-base"></i>
+                  </button>
+                  <button type="button" onclick="confirmDeleteAllMurid()" class="w-full py-2.5 px-4 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold border border-red-200 flex items-center justify-between transition-colors">
+                    <span>Padam Semua Data Murid</span>
+                    <i class="ph ph-trash text-base"></i>
+                  </button>
+                  <button type="button" onclick="confirmDeleteAllGuru()" class="w-full py-2.5 px-4 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold border border-red-200 flex items-center justify-between transition-colors">
+                    <span>Padam Semua Data Guru</span>
+                    <i class="ph ph-trash text-base"></i>
+                  </button>
+                  <button type="button" onclick="confirmDeleteAllKehadiran()" class="w-full py-2.5 px-4 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold border border-red-200 flex items-center justify-between transition-colors">
+                    <span>Padam Semua Rekod Kehadiran</span>
+                    <i class="ph ph-trash text-base"></i>
+                  </button>
+                  <button type="button" onclick="confirmDeleteAllLaporan()" class="w-full py-2.5 px-4 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold border border-red-200 flex items-center justify-between transition-colors">
+                    <span>Padam Semua Laporan Perjumpaan</span>
+                    <i class="ph ph-trash text-base"></i>
+                  </button>
+                  <button type="button" onclick="confirmDeleteAllPajsk()" class="w-full py-2.5 px-4 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold border border-red-200 flex items-center justify-between transition-colors">
+                    <span>Padam Semua Rekod PAJSK</span>
+                    <i class="ph ph-trash text-base"></i>
+                  </button>
+                  <button type="button" onclick="confirmDeleteAllMuridAndGuru()" class="w-full py-3 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold shadow-sm flex items-center justify-center gap-2 transition-colors mt-2">
+                    <i class="ph-fill ph-warning text-base"></i>
+                    <span>Kosongkan Data Murid &amp; Guru (Tahun Baharu)</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+        </main>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL PILIHAN GURU BERTUGAS LAPORAN ==================== -->
+    <div id="laporanGuruModal" onclick="if(event.target === this) closeLaporanGuruModal()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+      <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[85vh] flex flex-col">
+        <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3 shrink-0">
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-primary flex items-center gap-2">
+              <i class="ph-fill ph-chalkboard-teacher text-accentDark"></i> Pilih Guru Bertugas / Penasihat
+            </h3>
+            <p id="laporanGuruModalSubtitle" class="text-xs text-slate-500 mt-0.5">Tandakan guru penasihat yang hadir bagi perjumpaan ini.</p>
+          </div>
+          <button type="button" onclick="closeLaporanGuruModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+            <i class="ph ph-x text-lg"></i>
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="tickAllLaporanGuru(true)" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors">
+              Tick Semua
+            </button>
+            <button type="button" onclick="tickAllLaporanGuru(false)" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold transition-colors">
+              Untick Semua
+            </button>
+          </div>
+          <span id="laporanGuruSelectedCount" class="text-xs font-semibold text-primary">0 dipilih</span>
+        </div>
+
+        <div id="laporanGuruChecklistContainer" class="overflow-y-auto flex-1 divide-y divide-slate-100 bg-white border border-slate-200 rounded-xl p-1">
+          <p class="py-6 text-center text-xs text-slate-400">Sila pilih unit terlebih dahulu.</p>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100 shrink-0">
+          <button type="button" onclick="closeLaporanGuruModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">Batal</button>
+          <button type="button" onclick="applySelectedLaporanGuru()" class="px-5 py-2 rounded-xl bg-primary hover:bg-primaryLight text-white text-xs font-bold">Sahkan Pilihan</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL EDIT MURID ==================== -->
+    <div id="editMuridModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+      <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h3 class="text-base font-bold text-primary">Kemaskini Data Murid</h3>
+          <button type="button" onclick="closeEditMuridModal()" class="text-slate-400 hover:text-slate-600">
+            <i class="ph ph-x text-lg"></i>
+          </button>
+        </div>
+        <form onsubmit="submitEditMurid(event)" class="space-y-3">
+          <input type="hidden" id="edit_murid_id">
+          <div>
+            <label class="block text-xs font-semibold text-primary mb-1">Nama Penuh Murid</label>
+            <input type="text" id="edit_nama_murid" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block text-xs font-semibold text-primary mb-1">Jantina</label>
+              <select id="edit_jantina_murid" required class="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                <option value="Lelaki">Lelaki</option>
+                <option value="Perempuan">Perempuan</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-primary mb-1">Tahun</label>
+              <select id="edit_tahun_murid" required class="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                <option value="Tahun 3">Tahun 3</option>
+                <option value="Tahun 4">Tahun 4</option>
+                <option value="Tahun 5">Tahun 5</option>
+                <option value="Tahun 6">Tahun 6</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-primary mb-1">Kelas</label>
+              <input type="text" id="edit_kelas_murid" required class="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-primary mb-1">Unit Beruniform</label>
+            <select id="edit_ub_murid" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-primary mb-1">Kelab &amp; Persatuan</label>
+            <select id="edit_kp_murid" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-primary mb-1">Sukan &amp; Permainan</label>
+            <select id="edit_sp_murid" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"></select>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeEditMuridModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">Batal</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-primary hover:bg-primaryLight text-white text-xs font-bold">Simpan Perubahan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL EDIT LAPORAN PERJUMPAAN ==================== -->
+    <div id="editLaporanModal" onclick="if(event.target === this) closeEditLaporanModal()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+      <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] flex flex-col">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3 shrink-0">
+          <div>
+            <h3 class="text-base font-bold text-primary">Kemaskini Laporan Perjumpaan</h3>
+            <p id="editLaporanMeta" class="text-xs text-slate-500 mt-0.5"></p>
+          </div>
+          <button type="button" onclick="closeEditLaporanModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+            <i class="ph ph-x text-lg"></i>
+          </button>
+        </div>
+
+        <form onsubmit="submitEditLaporan(event)" class="space-y-3 overflow-y-auto flex-1 pr-1">
+          <input type="hidden" id="edit_laporan_id">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-primary mb-1">Tarikh Perjumpaan <span class="text-red-500">*</span></label>
+              <input type="date" id="edit_laporan_tarikh" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-primary mb-1">Masa</label>
+              <input type="text" id="edit_laporan_masa" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-primary mb-1">Guru Bertugas / Penasihat Hadir <span class="text-red-500">*</span></label>
+            <textarea id="edit_laporan_guru" rows="2" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-primary mb-1">Tajuk Aktiviti / Kemahiran <span class="text-red-500">*</span></label>
+            <input type="text" id="edit_laporan_tajuk" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-primary mb-1">Butiran Aktiviti Dijalankan <span class="text-red-500">*</span></label>
+              <textarea id="edit_laporan_aktiviti" rows="4" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-primary mb-1">Rumusan / Impak / Catatan</label>
+              <textarea id="edit_laporan_rumusan" rows="4" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"></textarea>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-xs font-semibold text-primary">Ganti Gambar Aktiviti (Maksimum 3 keping)</label>
+              <button type="button" onclick="clearEditLaporanImages()" class="text-[11px] font-semibold text-red-600 hover:underline">Padam Semua Gambar</button>
+            </div>
+            <input type="file" id="edit_laporan_img_input" accept="image/*" multiple onchange="handleEditLaporanImages(event)" class="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-primary file:text-white">
+            <div id="editLaporanImagePreview" class="grid grid-cols-3 gap-2.5 mt-2"></div>
+          </div>
+
+          <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+            <button type="button" onclick="closeEditLaporanModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">Batal</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-primary hover:bg-primaryLight text-white text-xs font-bold">Simpan Perubahan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL REKOD KEHADIRAN TERDAHULU ==================== -->
+    <div id="kehadiranHistoryModal" onclick="if(event.target === this) closeKehadiranHistoryModal()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+      <div class="bg-white rounded-2xl max-w-4xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] flex flex-col">
+        <div class="flex items-center justify-between gap-3 border-b border-slate-100 pb-3 shrink-0">
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-primary flex items-center gap-2">
+              <i class="ph-fill ph-clock-counter-clockwise text-accentDark"></i> Rekod Kehadiran Terdahulu
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">Semak, kemaskini atau padam rekod kehadiran yang telah diisi.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="attHistoryModalCountBadge" class="text-xs font-semibold bg-primary/10 text-primary px-2.5 py-1 rounded-full whitespace-nowrap">0 Rekod</span>
+            <button type="button" onclick="closeKehadiranHistoryModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+              <i class="ph ph-x text-lg"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Penapis Kategori, Unit & Perjumpaan -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 shrink-0">
+          <select id="filterAttHistKategori" onchange="updateFilterAttHistUnit()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-accent">
+            <option value="">Semua Kategori</option>
+            <option value="Unit Beruniform">Unit Beruniform</option>
+            <option value="Kelab & Persatuan">Kelab &amp; Persatuan</option>
+            <option value="Sukan & Permainan">Sukan &amp; Permainan</option>
+          </select>
+          <select id="filterAttHistUnit" onchange="renderKehadiranHistoryTable()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-accent">
+            <option value="">Semua Unit</option>
+          </select>
+          <select id="filterAttHistPerjumpaan" onchange="renderKehadiranHistoryTable()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-accent">
+            <option value="">Semua Perjumpaan</option>
+          </select>
+        </div>
+
+        <!-- Jadual Rekod Kehadiran Terdahulu (Tersembunyi sehingga butang ditekan) -->
+        <div id="attHistoryTableWrapper" class="hidden overflow-x-auto overflow-y-auto flex-1 border border-slate-200/80 rounded-xl">
+          <table class="w-full text-left border-collapse">
+            <thead class="sticky top-0 z-10 shadow-xs">
+              <tr class="bg-slate-50 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200 text-center">
+                <th class="py-3 px-2.5">Tarikh</th>
+                <th class="py-3 px-2.5">Perjumpaan</th>
+                <th class="py-3 px-2.5">Unit</th>
+                <th class="py-3 px-2.5">Tahun</th>
+                <th class="py-3 px-2.5">Tindakan</th>
+              </tr>
+            </thead>
+            <tbody id="tableAttHistoryBody" class="divide-y divide-slate-100 text-xs sm:text-sm">
+              <tr><td colspan="5" class="py-8 text-center text-slate-400">Memuatkan rekod kehadiran terdahulu...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="flex justify-end pt-2 border-t border-slate-100 shrink-0">
+          <button type="button" onclick="closeKehadiranHistoryModal()" class="px-5 py-2 rounded-xl bg-primary hover:bg-primaryLight text-white text-xs font-bold">
+            Tutup
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL PILIHAN MURID PAJSK (TAHUN 4, 5, 6) ==================== -->
+    <div id="pajskMuridModal" onclick="if(event.target === this) closePajskMuridModal()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+      <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[85vh] flex flex-col">
+        <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3 shrink-0">
+          <div>
+            <h3 id="pajskMuridModalTitle" class="text-base sm:text-lg font-bold text-primary flex items-center gap-2">
+              <i class="ph-fill ph-users-three text-accentDark"></i> Senarai Murid Tahun 4
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">Tandakan murid yang terlibat dalam program atau pertandingan ini.</p>
+          </div>
+          <button type="button" onclick="closePajskMuridModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+            <i class="ph ph-x text-lg"></i>
+          </button>
+        </div>
+
+        <!-- Kotak Carian Nama Murid -->
+        <div class="relative shrink-0">
+          <i class="ph ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+          <input type="text" id="pajsk_murid_search" oninput="renderPajskMuridChecklist()" placeholder="Taip nama atau kelas murid untuk carian..." class="w-full pl-8 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-accent">
+        </div>
+
+        <!-- Senarai Checkbox Semua Murid -->
+        <div id="pajskMuridChecklistContainer" class="overflow-y-auto flex-1 divide-y divide-slate-100 bg-white border border-slate-200 rounded-xl p-1">
+          <p class="py-6 text-center text-xs text-slate-400">Memuatkan senarai murid...</p>
+        </div>
+
+        <div class="flex items-center justify-between pt-2 border-t border-slate-100 shrink-0">
+          <span id="pajskModalSelectedInfo" class="text-xs font-semibold text-primary">0 murid dipilih keseluruhan</span>
+          <button type="button" onclick="closePajskMuridModal()" class="px-5 py-2 rounded-xl bg-primary hover:bg-primaryLight text-white text-xs font-bold">
+            Selesai &amp; Tutup
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL BUTIRAN PENGLIBATAN & PENCAPAIAN PAJSK ==================== -->
+    <div id="pajskDetailModal" onclick="if(event.target === this) closePajskDetailModal()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+      <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] flex flex-col">
+        <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3 shrink-0">
+          <div>
+            <span id="pajskModalBadge" class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 mb-1">Kategori</span>
+            <h3 id="pajskModalProgram" class="text-base sm:text-lg font-bold text-primary">Nama Program</h3>
+            <p id="pajskModalMeta" class="text-xs text-slate-500 mt-0.5">Tarikh &bull; Peringkat</p>
+          </div>
+          <button type="button" onclick="closePajskDetailModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+            <i class="ph ph-x text-lg"></i>
+          </button>
+        </div>
+
+        <div class="overflow-y-auto flex-1 pr-1">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 text-slate-600 text-[11px] uppercase tracking-wider border-b border-slate-200">
+                <th class="py-2.5 px-3 w-10">Bil</th>
+                <th class="py-2.5 px-3">Nama Murid</th>
+                <th class="py-2.5 px-3">Pencapaian</th>
+                <th class="py-2.5 px-3 text-center">Markah PAJSK</th>
+              </tr>
+            </thead>
+            <tbody id="pajskModalStudentsBody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+          </table>
+        </div>
+
+        <div class="flex justify-end pt-2 border-t border-slate-100 shrink-0">
+          <button type="button" onclick="closePajskDetailModal()" class="px-5 py-2 rounded-xl bg-primary hover:bg-primaryLight text-white text-xs font-bold">
+            Tutup
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL SEJARAH PENGLIBATAN & PENCAPAIAN MURID ==================== -->
+    <div id="pajskMuridHistoryModal" onclick="if(event.target === this) closePajskMuridHistoryModal()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+      <div class="bg-white rounded-2xl max-w-3xl w-full p-6 shadow-2xl space-y-4 max-h-[88vh] flex flex-col">
+        <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3 shrink-0">
+          <div>
+            <span id="pajskHistModalKelas" class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-primary/10 text-primary mb-1">Kelas</span>
+            <h3 id="pajskHistModalNama" class="text-base sm:text-lg font-bold text-primary">Nama Murid</h3>
+            <p id="pajskHistModalSummary" class="text-xs text-slate-500 mt-0.5"></p>
+          </div>
+          <button type="button" onclick="closePajskMuridHistoryModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+            <i class="ph ph-x text-lg"></i>
+          </button>
+        </div>
+
+        <div class="overflow-y-auto flex-1 pr-1">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 text-slate-600 text-[11px] uppercase tracking-wider border-b border-slate-200">
+                <th class="py-2.5 px-3 w-24">Tarikh</th>
+                <th class="py-2.5 px-3">Program &amp; Peringkat</th>
+                <th class="py-2.5 px-3">Pencapaian / Penglibatan</th>
+                <th class="py-2.5 px-3 text-center">Markah</th>
+              </tr>
+            </thead>
+            <tbody id="pajskHistModalBody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+          </table>
+        </div>
+
+        <div class="flex justify-end pt-2 border-t border-slate-100 shrink-0">
+          <button type="button" onclick="closePajskMuridHistoryModal()" class="px-5 py-2 rounded-xl bg-primary hover:bg-primaryLight text-white text-xs font-bold">
+            Tutup
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL STATUS PENGHANTARAN LAPORAN PERJUMPAAN ==================== -->
+    <div id="statLaporanModal" onclick="if(event.target === this) closeStatLaporanModal()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+      <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[85vh] flex flex-col">
+        <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3 shrink-0">
+          <div>
+            <span id="statLapModalKategori" class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-primary/10 text-primary mb-1">Kategori</span>
+            <h3 id="statLapModalTitle" class="text-base sm:text-lg font-bold text-primary">Status Penghantaran Laporan</h3>
+            <p id="statLapModalSubtitle" class="text-xs text-slate-500 mt-0.5"></p>
+          </div>
+          <button type="button" onclick="closeStatLaporanModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+            <i class="ph ph-x text-lg"></i>
+          </button>
+        </div>
+
+        <div class="overflow-y-auto flex-1 pr-1 space-y-4">
+          <!-- Senarai Unit Dah Hantar (Hijau) -->
+          <div>
+            <h4 id="statLapSubmittedHeading" class="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-2 flex items-center gap-1.5">
+              <i class="ph-fill ph-check-circle text-base"></i> Sudah Hantar (0)
+            </h4>
+            <ul id="statLapSubmittedList" class="space-y-1.5 text-sm"></ul>
+          </div>
+
+          <!-- Senarai Unit Belum Hantar (Merah) -->
+          <div class="pt-3 border-t border-slate-100">
+            <h4 id="statLapPendingHeading" class="text-xs font-bold uppercase tracking-wider text-red-700 mb-2 flex items-center gap-1.5">
+              <i class="ph-fill ph-x-circle text-base"></i> Belum Hantar (0)
+            </h4>
+            <ul id="statLapPendingList" class="space-y-1.5 text-sm"></ul>
+          </div>
+        </div>
+
+        <div class="flex justify-end pt-2 border-t border-slate-100 shrink-0">
+          <button type="button" onclick="closeStatLaporanModal()" class="px-5 py-2 rounded-xl bg-primary hover:bg-primaryLight text-white text-xs font-bold">
+            Tutup
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL LOG MASUK ADMIN ==================== -->
+    <div id="adminLoginModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+      <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h3 class="text-base font-bold text-primary flex items-center gap-2">
+            <i class="ph-fill ph-shield-check text-accentDark"></i> Log Masuk Pentadbir
+          </h3>
+          <button type="button" onclick="closeAdminLoginModal()" class="text-slate-400 hover:text-slate-600">
+            <i class="ph ph-x text-lg"></i>
+          </button>
+        </div>
+        <form onsubmit="submitAdminLogin(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-primary mb-1">ID Pengguna</label>
+            <input type="text" id="login_admin_id" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-primary mb-1">Kata Laluan</label>
+            <input type="password" id="login_admin_pass" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+          </div>
+          <p id="loginErrorMsg" class="hidden text-xs font-semibold text-red-600">ID Pengguna atau Kata Laluan tidak sah!</p>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-primary hover:bg-primaryLight text-white text-sm font-bold">
+            Log Masuk
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL PENGESAHAN PADAM ==================== -->
+    <div id="confirmDeleteModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+      <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+        <div class="flex items-center gap-3 text-red-600">
+          <i class="ph-fill ph-warning-circle text-3xl"></i>
+          <h3 id="confirmDeleteTitle" class="text-base font-bold">Sahkan Padam Rekod</h3>
+        </div>
+        <p id="confirmDeleteMessage" class="text-xs text-slate-600 leading-relaxed"></p>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeConfirmDeleteModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">Batal</button>
+          <button type="button" id="btnConfirmDeleteProceed" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold">Ya, Padam</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL PRATONTON PDF PROFIL MURID ==================== -->
+    <div id="profilPdfPreviewModal" onclick="if(event.target === this) closeProfilPdfPreviewModal()" class="fixed inset-0 bg-slate-900/65 backdrop-blur-xs z-50 hidden items-center justify-center p-3 sm:p-5">
+      <div class="bg-white rounded-2xl max-w-4xl w-full shadow-2xl flex flex-col max-h-[92vh] overflow-hidden">
+        <div class="flex items-center justify-between gap-3 px-5 py-3.5 border-b border-slate-200 bg-slate-50 shrink-0">
+          <div class="min-w-0">
+            <h3 class="text-sm sm:text-base font-bold text-primary flex items-center gap-2 truncate">
+              <i class="ph-fill ph-file-pdf text-red-600 text-lg"></i>
+              <span id="profilPdfModalTitle">Pratonton Profil Kokurikulum Murid</span>
+            </h3>
+            <p class="text-[11px] text-slate-500">Semak paparan laporan di bawah sebelum memuat turun fail PDF.</p>
+          </div>
+          <button type="button" onclick="closeProfilPdfPreviewModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-200/70 shrink-0">
+            <i class="ph ph-x text-lg"></i>
+          </button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto bg-slate-200/70 p-3 sm:p-6">
+          <div id="profilPdfPreviewContent" class="bg-white shadow-md rounded-md mx-auto max-w-[794px]"></div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 px-5 py-3.5 border-t border-slate-200 bg-white shrink-0">
+          <button type="button" onclick="closeProfilPdfPreviewModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors">
+            Tutup
+          </button>
+          <button type="button" onclick="downloadProfilMuridPdfFromModal()" class="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-primary hover:bg-primaryLight text-white text-xs font-bold shadow-sm transition-colors">
+            <i class="ph-fill ph-download-simple text-accent text-base"></i>
+            <span>Muat Turun PDF</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== LOADING OVERLAY ==================== -->
+    <div id="loadingOverlay" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center">
+      <div class="bg-white px-6 py-5 rounded-2xl shadow-xl flex items-center gap-3">
+        <i class="ph ph-spinner animate-spin text-2xl text-primary"></i>
+        <span id="loadingText" class="text-sm font-semibold text-primary">Memproses data...</span>
+      </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast" class="fixed bottom-20 lg:bottom-5 right-4 left-4 sm:left-auto sm:right-5 z-50 hidden bg-primary text-white px-4 py-3 rounded-xl shadow-xl border border-white/15 flex items-center gap-3 sm:max-w-sm">
+      <i id="toastIcon" class="ph-fill ph-check-circle text-xl text-emerald-400 shrink-0"></i>
+      <span id="toastMessage" class="text-xs font-medium"></span>
+    </div>
+
+    <!-- ==================== BAR NAVIGASI BAWAH MOBILE (MOBILE APP BAR) ==================== -->
+    <nav id="mobileBottomNav" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_20px_rgba(11,37,69,0.08)] px-2 py-1.5">
+      <div class="grid grid-cols-4 gap-1 max-w-md mx-auto">
+        <button type="button" onclick="switchMainGroup('utama')" id="mnav-utama" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-primary bg-primary/10 font-bold transition-all">
+          <i class="ph-fill ph-house text-xl"></i>
+          <span class="text-[10px] mt-0.5">Utama</span>
+        </button>
+        <button type="button" onclick="switchMainGroup('perjumpaan')" id="mnav-perjumpaan" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-slate-500 hover:text-primary font-medium transition-all">
+          <i class="ph-fill ph-calendar-check text-xl"></i>
+          <span class="text-[10px] mt-0.5">Perjumpaan</span>
+        </button>
+        <button type="button" onclick="switchMainGroup('pencapaian')" id="mnav-pencapaian" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-slate-500 hover:text-primary font-medium transition-all">
+          <i class="ph-fill ph-trophy text-xl"></i>
+          <span class="text-[10px] mt-0.5">PAJSK</span>
+        </button>
+        <button type="button" onclick="switchMainGroup('admin')" id="mnav-admin" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-slate-500 hover:text-primary font-medium transition-all">
+          <i class="ph-fill ph-shield-check text-xl"></i>
+          <span class="text-[10px] mt-0.5">Admin</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Bekas Tersembunyi Untuk Cetakan PDF -->
+    <div id="pdfRenderContainer" class="hidden bg-white"></div>
+
+  </div>
+
+  <!-- Adapter Firebase Firestore (Pengganti google.script.run untuk GitHub Pages) -->
+  <script src="firebase-api.js"></script>
+  <!-- Skrip Modul Aplikasi -->
+  <script src="script.js"></script>
+  <script src="script2.js"></script>
+  <script src="script3.js"></script>
+  <script src="script4.js"></script>
+  <script src="script5.js"></script>
+
+  <!-- Pendaftaran Service Worker PWA -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then((reg) => console.log('PWA Service Worker berjaya didaftarkan:', reg.scope))
+          .catch((err) => console.warn('Pendaftaran Service Worker gagal:', err));
+      });
+    }
+  </script>
+</body>
+</html>
