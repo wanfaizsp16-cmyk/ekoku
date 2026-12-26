@@ -1,4 +1,4 @@
-<script>  // ==================== STATE GLOBAL ====================
+// ==================== STATE GLOBAL ====================
   let globalUnitList = [];
   let globalMuridList = [];
   let globalGuruList = [];
