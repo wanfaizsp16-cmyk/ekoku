@@ -1,4 +1,4 @@
-
+<script>
   // ==================== STATE GLOBAL ====================
   let globalUnitList = [];
   let globalMuridList = [];
@@ -414,6 +414,13 @@
     document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
     const target = document.getElementById('view-' + viewName);
     if (target) target.classList.remove('hidden');
+
+    // Kembalikan paparan ke paling atas setiap kali bertukar menu/sub-menu
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+    const mainEl = document.querySelector('main');
+    if (mainEl) mainEl.scrollTop = 0;
 
     // Kemaskini gaya tab sub-menu (Tidak aktif seperti butang Rekod Kehadiran Terdahulu, aktif warna kuning sama seperti side menu)
     document.querySelectorAll('.submenu-item').forEach(tab => {
@@ -1039,3 +1046,4 @@
       }
     );
   }
+</script>
