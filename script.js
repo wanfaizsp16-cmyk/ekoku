@@ -1,5 +1,4 @@
-<script>
-  // ==================== STATE GLOBAL ====================
+<script>  // ==================== STATE GLOBAL ====================
   let globalUnitList = [];
   let globalMuridList = [];
   let globalGuruList = [];
@@ -1046,4 +1045,3 @@
       }
     );
   }
-</script>
